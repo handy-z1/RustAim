@@ -41,11 +41,17 @@
   <a href="CHANGELOG.md">変更履歴</a>
 </p>
 
-<img src="docs/screenshots/drawing.gif" alt="RustAim でクロスヘアを 1 ピクセルずつ描く様子。左右上下の対称描画と縁取り付きで、隅に実際のクロスヘアを拡大表示" width="420">
-<video src="https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd" width="100%" controls></video>
+<p align="center">
+  <b>RustAim — Windows向け無料クロスヘアオーバーレイ</b>
+</p>
+
+https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
+
 <img src="docs/screenshots/editor.png" alt="RustAim のエディター。左にプリセット、中央に拡大したグリッドとピクセルのクロスヘア、右に実寸のプレビュー" width="100%">
 
 <sub>クロスヘアを 1 ピクセルずつ描いているところ。右の列では 6 種類の背景に実寸で表示されます。</sub>
+
+<img src="docs/screenshots/drawing.gif" alt="RustAim でクロスヘアを 1 ピクセルずつ描く様子。左右上下の対称描画と縁取り付きで、隅に実際のクロスヘアを拡大表示" width="420">
 
 </div>
 
