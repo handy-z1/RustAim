@@ -41,12 +41,17 @@
   <a href="CHANGELOG.md">Catatan perubahan</a>
 </p>
 
-<img src="docs/screenshots/drawing.gif" alt="Crosshair digambar piksel demi piksel di RustAim, dengan pencerminan dan garis tepi, serta crosshair aslinya diperbesar di sudut" width="420">
-<video src="https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd" width="100%" controls></video>
-<img src="docs/screenshots/editor.png" alt="Editor RustAim, dengan preset di kiri, crosshair piksel di atas grid yang diperbesar di tengah, dan pratinjau dalam ukuran asli di kanan" width="100%">
+<p align="center">
+  <b>RustAim — Free Crosshair Overlay for Windows</b>
+</p>
 
-<sub>Menggambar crosshair piksel demi piksel. Kolom kanan menampilkannya dalam ukuran asli di atas enam latar.</sub>
+https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
 
+<img src="docs/screenshots/editor.png" alt="The RustAim editor, with presets on the left, a pixel crosshair on a zoomed grid in the middle, and previews at actual size on the right" width="100%">
+
+<sub>Drawing a crosshair pixel by pixel. The right column shows it at its actual size on six backgrounds.</sub>
+
+<img src="docs/screenshots/drawing.gif" alt="A crosshair drawn pixel by pixel in RustAim, with mirroring and an outline, and the real crosshair enlarged in the corner" width="420">
 </div>
 
 <a id="why-rustaim"></a>
