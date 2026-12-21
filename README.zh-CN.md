@@ -41,11 +41,17 @@
   <a href="CHANGELOG.md">更新日志</a>
 </p>
 
-<img src="docs/screenshots/drawing.gif" alt="在 RustAim 中逐像素绘制准星，带镜像和描边，角落里是放大的实际准星" width="420">
-<video src="https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd" width="100%" controls></video>
+<p align="center">
+  <b>RustAim — 适用于 Windows 的免费十字准星叠加层</b>
+</p>
+
+https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
+
 <img src="docs/screenshots/editor.png" alt="RustAim 编辑器：左边是预设，中间是放大网格上的像素准星，右边是实际大小的预览" width="100%">
 
 <sub>逐像素画一个准星。右边一栏是它在六种背景上的实际大小。</sub>
+
+<img src="docs/screenshots/drawing.gif" alt="在 RustAim 中逐像素绘制准星，带镜像和描边，角落里是放大的实际准星" width="420">
 
 </div>
 
