@@ -41,11 +41,17 @@
   <a href="CHANGELOG.md">บันทึกการเปลี่ยนแปลง</a>
 </p>
 
-<img src="docs/screenshots/drawing.gif" alt="การวาดครอสแฮร์ทีละพิกเซลใน RustAim พร้อมการสะท้อนและเส้นขอบ โดยมีครอสแฮร์จริงขยายให้ดูที่มุม" width="420">
-<video src="https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd" width="100%" controls></video>
+<p align="center">
+  <b>RustAim — โปรแกรมแสดงเป้าเล็งแบบโอเวอร์เลย์ฟรีสำหรับ Windows</b>
+</p>
+
+https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
+
 <img src="docs/screenshots/editor.png" alt="ตัวแก้ไขของ RustAim มีพรีเซ็ตอยู่ทางซ้าย ครอสแฮร์แบบพิกเซลบนกริดที่ขยายอยู่ตรงกลาง และตัวอย่างขนาดจริงอยู่ทางขวา" width="100%">
 
 <sub>วาดครอสแฮร์ทีละพิกเซล คอลัมน์ด้านขวาแสดงขนาดจริงของมันบนพื้นหลังหกแบบ</sub>
+
+<img src="docs/screenshots/drawing.gif" alt="การวาดครอสแฮร์ทีละพิกเซลใน RustAim พร้อมการสะท้อนและเส้นขอบ โดยมีครอสแฮร์จริงขยายให้ดูที่มุม" width="420">
 
 </div>
 
