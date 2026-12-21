@@ -42,7 +42,7 @@
 </p>
 
 <p align="center">
-  <b>RustAim — Windows向け無料クロスヘアオーバーレイ</b>
+  <b>RustAim — Windows 用の無料クロスヘアオーバーレイ</b>
 </p>
 
 https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
