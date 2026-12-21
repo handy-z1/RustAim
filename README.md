@@ -41,8 +41,8 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<img src="docs/screenshots/drawing.gif" alt="A crosshair drawn pixel by pixel in RustAim, with mirroring and an outline, and the real crosshair enlarged in the corner" width="420">
-
+<!-- <img src="docs/screenshots/drawing.gif" alt="A crosshair drawn pixel by pixel in RustAim, with mirroring and an outline, and the real crosshair enlarged in the corner" width="420"> -->
+<video src="https://github.com/user-attachments/assets/0957632d-5dcd-4ce5-9740-2dab91ed9d47" width="100%" controls></video>
 <img src="docs/screenshots/editor.png" alt="The RustAim editor, with presets on the left, a pixel crosshair on a zoomed grid in the middle, and previews at actual size on the right" width="100%">
 
 <sub>Drawing a crosshair pixel by pixel. The right column shows it at its actual size on six backgrounds.</sub>
