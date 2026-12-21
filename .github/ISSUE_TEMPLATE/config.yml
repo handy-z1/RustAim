@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/handy-z1/RustAim/security/advisories/new
+    about: Report it privately, please.
+  - name: Questions
+    url: https://github.com/handy-z1/RustAim#questions
+    about: SmartScreen, antivirus, games where it doesn't show, uninstalling.

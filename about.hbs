@@ -1,0 +1,16 @@
+RustAim third-party notices
+===========================
+
+RustAim is built from the open-source crates below. Each one is listed with its license.
+{{#each licenses}}
+
+--------------------------------------------------------------------------------
+{{{name}}} ({{id}})
+
+Used by:
+{{#each used_by}}
+- {{crate.name}} {{crate.version}}{{#if crate.repository}} ({{{crate.repository}}}){{/if}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

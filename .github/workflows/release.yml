@@ -1,0 +1,254 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  # A dry run from the Actions tab: builds the installer from main and keeps it with the run, but publishes nothing.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same as in release-cache.yml, because the build cache's key includes every CARGO_ variable.
+env:
+  CARGO_TERM_COLOR: always
+
+# The jobs below run side by side. Nothing is published unless all of them pass.
+jobs:
+  # Fast checks on the tag. Instead of testing again, this waits for CI's own result for the same commit.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # Reads CI's result for this commit.
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          $package = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -eq rustaim
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and "v$($package.version)" -ne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME doesn't match version $($package.version)"
+          }
+          "VERSION=$($package.version)" >> $env:GITHUB_ENV
+      - name: Take the release notes from CHANGELOG.md
+        run: |
+          $version = $env:VERSION
+          $lines = Get-Content CHANGELOG.md
+          $start = [array]::FindIndex($lines, [Predicate[string]] { param($line) $line -like "## ``[$version``]*" })
+          if ($start -lt 0) { throw "CHANGELOG.md has no section for $version" }
+          $end = [array]::FindIndex($lines, $start + 1, [Predicate[string]] { param($line) $line -match '^## |^\[' })
+          if ($end -lt 0) { $end = $lines.Count }
+          $notes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+          if (-not $notes) { throw "The CHANGELOG.md section for $version is empty" }
+          New-Item dist -ItemType Directory | Out-Null
+          [IO.File]::WriteAllText("$PWD/dist/notes.md", "$notes`n")
+      # CI runs on every push to main, so the commit was linted and tested there.
+      # A tag pushed right after a merge waits here while that run finishes, which the build takes longer than.
+      - name: Wait for CI to pass on this commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for attempt in $(seq 60); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&per_page=100" \
+              --jq '.workflow_runs[] | "\(.status) \(.conclusion)"')
+            if grep -qx "completed success" <<< "$runs"; then
+              echo "CI passed on $sha."
+              exit 0
+            elif grep -q "^completed " <<< "$runs" && ! grep -qv "^completed " <<< "$runs"; then
+              echo "::error::CI didn't pass on $sha. Fix it on main (or re-run its CI), then tag again."
+              exit 1
+            elif [ -z "$runs" ] && [ "$attempt" -gt 3 ]; then
+              echo "::error::CI never ran on $sha. Tag a commit on main."
+              exit 1
+            fi
+            echo "Waiting for CI on $sha."
+            sleep 20
+          done
+          echo "::error::CI on $sha didn't finish in 20 minutes."
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: notes
+          path: dist/
+          if-no-files-found: error
+
+  # cargo about only reads metadata, and about.toml picks the Windows target, so this needn't run on Windows.
+  licenses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          rustup update stable --no-self-update
+          rustup default stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: List the licenses of everything inside the exe
+        run: |
+          New-Item dist -ItemType Directory | Out-Null
+          cargo about generate --locked --fail about.hbs --output-file dist/THIRD-PARTY-NOTICES.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Code that RustAim's own crates took from elsewhere.
+          $line = "-" * 80
+          Add-Content dist/THIRD-PARTY-NOTICES.txt "`n$line`n$(Get-Content -Raw crates/gamecodes/NOTICE)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: licenses
+          path: dist/
+          if-no-files-found: error
+
+  # Builds without any token that can write, so build scripts can't publish anything.
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # The same toolchain step as release-cache.yml, so the cache matches.
+      - run: rustup update stable --no-self-update && rustup default stable
+        shell: bash
+      # Only caches saved on main reach a tag, so release-cache.yml saves this one on every push to main.
+      # Then only RustAim itself and anything that changed since are compiled here.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release
+          save-if: false
+      # .cargo/config.toml links the C runtime statically, so the exe runs on its own.
+      - run: cargo build --release --locked
+      - name: Start the exe and ask it to end
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP config.toml
+          "active = 0" | Set-Content $config
+          $app = Start-Process target/release/rustaim.exe "--config", $config -PassThru
+          $null = $app.Handle # Keeps the exit code.
+          Start-Sleep 5
+          if ($app.HasExited) { throw "It ended by itself with $($app.ExitCode)" }
+          taskkill /pid $app.Id
+          if (-not $app.WaitForExit(10000)) { throw "It didn't end" }
+          if ($app.ExitCode) { throw "It ended with $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exe
+          path: target/release/rustaim.exe
+          if-no-files-found: error
+
+  # Packs the exe and the license notices into RustAim-setup-<version>.exe with Inno Setup, which the Windows runners have.
+  installer:
+    needs: [build, licenses]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: exe
+          path: payload
+      - uses: actions/download-artifact@v4
+        with:
+          name: licenses
+          path: payload
+      - name: Build the installer and its hash
+        run: |
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
+            Where-Object name -eq rustaim | ForEach-Object version
+          $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          & $iscc /Qp "/DVersion=$version" "/DExe=$PWD\payload\rustaim.exe" `
+            "/DNotices=$PWD\payload\THIRD-PARTY-NOTICES.txt" installer\RustAim.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $name = "RustAim-setup-$version.exe"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
+          # LF, so `sha256sum -c` reads it too.
+          [IO.File]::WriteAllText("$PWD/dist/$name.sha256", "$hash  $name`n")
+      - name: Install, start and uninstall it
+        run: |
+          $setup = (Get-ChildItem dist/RustAim-setup-*.exe).FullName
+          $dir = Join-Path $env:RUNNER_TEMP RustAim
+          $p = Start-Process $setup "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode) { throw "Setup ended with $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\RustAim.exe")) { throw "RustAim.exe wasn't installed" }
+          $config = Join-Path $env:RUNNER_TEMP config.toml
+          "active = 0" | Set-Content $config
+          $app = Start-Process "$dir\RustAim.exe" "--config", $config -PassThru
+          Start-Sleep 5
+          if ($app.HasExited) { throw "The installed RustAim ended by itself with $($app.ExitCode)" }
+          # Uninstalling must end the running RustAim by itself.
+          $p = Start-Process "$dir\unins000.exe" "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode) { throw "Uninstall ended with $($p.ExitCode)" }
+          # The uninstaller finishes in a copy of itself, so give it a moment.
+          for ($i = 0; $i -lt 30 -and (Test-Path "$dir\RustAim.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$dir\RustAim.exe") { throw "Uninstall left RustAim.exe behind" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/
+          if-no-files-found: error
+
+  # Only this job can write, and it runs no code from the repository.
+  publish:
+    if: github.event_name == 'push'
+    needs: [checks, installer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # Creates the GitHub Release.
+      id-token: write # Signs the build provenance.
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: notes
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: licenses
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer
+          path: dist
+      - name: Add the download to the notes
+        run: |
+          cd dist
+          setup=$(ls RustAim-setup-*.exe)
+          hash=$(cut -d ' ' -f 1 "$setup.sha256")
+          printf '\n### Download\n\n`%s`, SHA-256 `%s`\n' "$setup" "$hash" >> notes.md
+          echo "SETUP=$setup" >> "$GITHUB_ENV"
+      - name: Record where the exe was built
+        # GitHub only keeps these for public repositories.
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/${{ env.SETUP }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          gh release create "$GITHUB_REF_NAME" "$SETUP" "$SETUP.sha256" THIRD-PARTY-NOTICES.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "RustAim $GITHUB_REF_NAME" --notes-file notes.md

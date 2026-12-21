@@ -1,0 +1,18 @@
+name: I'd like something
+description: Ask for a feature or a change.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: Check the [roadmap](https://github.com/handy-z1/RustAim/blob/main/ROADMAP.md) and the open issues first. If someone already asked, give it a 👍.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? What does it help with?
+      description: The game and the situation help us find the best way to do it.

@@ -1,0 +1,63 @@
+[workspace]
+members = ["crates/gamecodes"]
+
+[package]
+name = "rustaim"
+version = "0.6.0"
+edition = "2024"
+description = "Lightweight, fully customizable crosshair overlay"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+anyhow = "1"
+base64 = "0.23"
+directories = "6"
+futures = { version = "0.3", default-features = false, features = ["std"] }
+global-hotkey = "0.11"
+# The version and formats that GPUI uses anyway, so it adds nothing.
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+# Embeds the PerMonitorV2 app manifest (its `windows-manifest` feature). A second one fails to link.
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+# GPUI Kit's unstyled layer, for the text input. The styled gpui-component adds 10 MB.
+gpui-base = "=1.0.0"
+miniz_oxide = { version = "0.9", features = ["with-alloc"] }
+notify = "9"
+raw-window-handle = "0.6"
+rustaim-gamecodes = { path = "crates/gamecodes" }
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+toml_edit = "0.25"
+tray-icon = "0.28"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Kernel",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+gpui = { version = "=0.3.0", features = ["test-support"] }
+windows = { version = "0.62", features = ["Win32_UI_Input_KeyboardAndMouse"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+strip = true
+panic = "abort"

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  # Work branches are checked through their pull request, so each change runs once.
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push replaces a running check, except on main, where every commit keeps its result.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Doesn't need Windows, so it runs beside the slower check.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add rustfmt
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+      - run: cargo fmt --all --check
+      - run: cargo deny check
+
+  check:
+    runs-on: windows-latest
+    # A test that hangs ends after 3 minutes (.config/nextest.toml), so 20 is plenty.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup update stable --no-self-update && rustup default stable && rustup component add clippy
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The ignored tests open the editor and click the mouse, which disturbs nobody here.
+      - run: cargo nextest run --workspace --locked --run-ignored all

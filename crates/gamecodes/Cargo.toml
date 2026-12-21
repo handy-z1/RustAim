@@ -1,0 +1,11 @@
+[package]
+name = "rustaim-gamecodes"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "Decode and encode CS2 crosshair share codes and Valorant crosshair profile codes into a game-neutral crosshair description."
+publish = false
+
+[dependencies]
+thiserror = "2"

@@ -1,0 +1,42 @@
+name: Share a crosshair
+description: Add your crosshair to the gallery.
+title: "Crosshair: "
+labels: ["crosshair"]
+body:
+  - type: markdown
+    attributes:
+      value: In the editor, select your crosshair and press **Ctrl+C**. That copies its `RustAim:` code. Pictures aren't part of a code, so draw it or build it from layers.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: "Tiny green T"
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: RustAim code
+      placeholder: "RustAim:..."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture
+      description: Drop a screenshot of it in a game, or the PNG that **Save as PNG** makes.
+    validations:
+      required: true
+  - type: input
+    id: games
+    attributes:
+      label: Good for
+      placeholder: "CS2, Rust, Apex"
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Yours to share
+      options:
+        - label: I made this crosshair, or its maker agrees to share it here under CC0 (anyone may use it).
+          required: true

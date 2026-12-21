@@ -1,0 +1,37 @@
+name: Release cache
+
+# Builds the release exe on every push to main and saves its build cache for the release workflow.
+# A tag can only read caches saved on main, so a release then compiles little more than RustAim itself.
+# It also finds a release build that fails before a tag does.
+# This is its own workflow so the release, which waits for CI on its commit, doesn't wait for this too.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cache
+  # Only the newest commit's cache matters.
+  cancel-in-progress: true
+
+# The same as in release.yml, because the cache's key includes every CARGO_ variable.
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # The same toolchain step as the build job in release.yml, so the cache matches.
+      - run: rustup update stable --no-self-update && rustup default stable
+        shell: bash
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release
+      - run: cargo build --release --locked
