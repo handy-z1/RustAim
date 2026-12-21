@@ -88,7 +88,7 @@
 3. Editor terbuka saat pertama kali dijalankan. Setelah itu, klik ikon di tray atau jalankan RustAim lagi.
 
 > [!NOTE]
-> Installer-nya belum ditandatangani secara digital (code-signed), jadi Windows SmartScreen mungkin memberi peringatan saat pertama kali. Klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan). Setiap rilis menyertakan file `.sha256` di sebelah installer untuk memeriksa unduhanmu.
+> Installer-nya belum ditandatangani secara digital (code-signed), jadi Windows SmartScreen mungkin memberi peringatan saat pertama kali. Klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan). Setiap rilis mencantumkan hash SHA-256 installer untuk memeriksa unduhanmu.
 
 > [!IMPORTANT]
 > RustAim tidak pernah melakukan hook ke dalam game, jadi tidak bisa tampil di atas game yang berjalan dalam mode layar penuh *exclusive*. Pakai mode **borderless** atau **windowed fullscreen**.
@@ -153,7 +153,7 @@ Yang dipakainya hanyalah fitur Windows biasa yang bisa dipakai aplikasi desktop 
 
 RustAim belum ditandatangani secara digital, dan program baru yang belum banyak diunduh orang memang sering diberi peringatan. Di SmartScreen, klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan).
 
-Untuk memastikan file yang kamu punya memang hasil build GitHub, bandingkan hash installer dengan file `.sha256` di sebelahnya pada halaman rilis:
+Untuk memastikan file yang kamu punya memang hasil build GitHub, bandingkan hash installer dengan SHA-256 di bagian **Download** pada catatan rilis:
 
 ```powershell
 Get-FileHash .\RustAim-setup-*.exe

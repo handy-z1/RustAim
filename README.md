@@ -86,7 +86,7 @@
 3. The editor opens on the first run. After that, click the tray icon or start RustAim again.
 
 > [!NOTE]
-> The installer isn't code-signed yet, so Windows SmartScreen may warn you the first time. Click **More info**, then **Run anyway**. Each release has a `.sha256` file next to the installer for checking the download.
+> The installer isn't code-signed yet, so Windows SmartScreen may warn you the first time. Click **More info**, then **Run anyway**. Each release lists the installer's SHA-256 hash for checking the download.
 
 > [!IMPORTANT]
 > RustAim never hooks into a game, so it can't show over games running in true *exclusive* fullscreen. Use **borderless** or **windowed fullscreen**.
@@ -148,7 +148,7 @@ What it does use, all of it ordinary Windows features that any desktop app can u
 
 RustAim isn't code-signed yet, and new programs that few people have downloaded get warned about. In SmartScreen, click **More info**, then **Run anyway**.
 
-To check that your copy is the one GitHub built, compare the installer's hash with the `.sha256` file next to it in the release:
+To check that your copy is the one GitHub built, compare the installer's hash with the SHA-256 under **Download** in the release notes:
 
 ```powershell
 Get-FileHash .\RustAim-setup-*.exe

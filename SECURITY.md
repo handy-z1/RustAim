@@ -22,7 +22,7 @@ An antivirus warning about the exe is usually a false alarm about an unsigned pr
 
 ## Checking a download
 
-Each release has a `.sha256` file next to its installer, `RustAim-setup-x.y.z.exe`. Compare it with:
+Each release lists the SHA-256 hash of its installer, `RustAim-setup-x.y.z.exe`, under **Download** in its notes. Compare it with:
 
 ```powershell
 Get-FileHash .\RustAim-setup-*.exe

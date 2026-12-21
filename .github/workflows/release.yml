@@ -171,7 +171,7 @@ jobs:
         with:
           name: licenses
           path: payload
-      - name: Build the installer and its hash
+      - name: Build the installer
         run: |
           $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages |
             Where-Object name -eq rustaim | ForEach-Object version
@@ -180,10 +180,6 @@ jobs:
           & $iscc /Qp "/DVersion=$version" "/DExe=$PWD\payload\rustaim.exe" `
             "/DNotices=$PWD\payload\THIRD-PARTY-NOTICES.txt" installer\RustAim.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $name = "RustAim-setup-$version.exe"
-          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLower()
-          # LF, so `sha256sum -c` reads it too.
-          [IO.File]::WriteAllText("$PWD/dist/$name.sha256", "$hash  $name`n")
       - name: Install, start and uninstall it
         run: |
           $setup = (Get-ChildItem dist/RustAim-setup-*.exe).FullName
@@ -231,11 +227,12 @@ jobs:
         with:
           name: installer
           path: dist
+      # The notes carry the installer's hash, and GitHub shows it beside each file, so there's no .sha256 file.
       - name: Add the download to the notes
         run: |
           cd dist
           setup=$(ls RustAim-setup-*.exe)
-          hash=$(cut -d ' ' -f 1 "$setup.sha256")
+          hash=$(sha256sum "$setup" | cut -d ' ' -f 1)
           printf '\n### Download\n\n`%s`, SHA-256 `%s`\n' "$setup" "$hash" >> notes.md
           echo "SETUP=$setup" >> "$GITHUB_ENV"
       - name: Record where the exe was built
@@ -249,6 +246,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          gh release create "$GITHUB_REF_NAME" "$SETUP" "$SETUP.sha256" THIRD-PARTY-NOTICES.txt \
+          gh release create "$GITHUB_REF_NAME" "$SETUP" THIRD-PARTY-NOTICES.txt \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "RustAim $GITHUB_REF_NAME" --notes-file notes.md
