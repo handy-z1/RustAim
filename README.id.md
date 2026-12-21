@@ -97,10 +97,10 @@
 ## Fitur
 
 **Buat crosshair**
-- **Gambar piksel demi piksel:** pensil, penghapus, garis, persegi, elips, isi warna, pengambil warna, dan cermin.
-- **Pakai gambar:** pilih file PNG, JPG, GIF, WebP, atau BMP, seret ke editor, atau tempel. RustAim bisa memiringkannya, menghapus latarnya, mewarnainya, atau mengubahnya jadi piksel yang bisa kamu gambar ulang.
+- **Gambar piksel demi piksel:** pensil, penghapus, garis, persegi panjang, elips, isi warna, pengambil warna, dan mode cermin.
+- **Pakai gambar:** pilih file PNG, JPG, GIF, WebP, atau BMP, seret ke editor, atau tempel. RustAim bisa memiringkannya, menghapus latarnya, mewarnainya, atau mengubahnya jadi piksel yang bisa kamu edit lagi.
 - **Susun dari layer:** 1 sampai 12 garis di sudut mana pun, garis luar, titik, lingkaran, outline, dan sembilan bentuk, dari segitiga dan chevron sampai bintang dan hati. Sebagian besar layer bisa punya warna sendiri.
-- **Bikin bergerak:** berputar, berdenyut, memudar, atau berganti semua warna dengan kecepatan berapa pun, dan melebar saat kamu menembak.
+- **Bikin bergerak:** berputar, berdenyut, memudar, atau berganti-ganti warna pelangi dengan kecepatan sesukamu, dan melebar saat kamu menembak.
 - **Bawa crosshair dari game:** tekan Ctrl+V di mana saja dalam editor untuk mengimpor kode crosshair Valorant atau CS2.
 - **Bagikan:** salin crosshair mana pun sebagai kode RustAim pendek yang bisa ditempel orang lain, atau simpan sebagai PNG transparan.
 - **Bawa ke game:** salin sebagai kode crosshair Valorant atau CS2. RustAim memberi tahu bagian yang tidak bisa ditampilkan game, misalnya lingkaran.
@@ -119,7 +119,7 @@
 - **Hilang di menu:** crosshair bisa sembunyi saat game menampilkan pointer mouse, misalnya di menu, peta, atau inventori (mati secara default).
 - Sampai 100 preset bergambar yang bisa kamu seret ke urutan mana pun, diganti lewat ikon tray atau hotkey global: berikutnya, sebelumnya, atau satu hotkey untuk tiap preset.
 - Jalan di monitor mana pun: monitor utama, monitor tertentu, atau monitor tempat jendela aktif berada.
-- Kembali sendiri: setelah sleep, saat monitor dicabut atau dipasang, dan saat game menaruh dirinya di paling atas lagi.
+- Kembali sendiri: setelah sleep, saat monitor dicabut atau dipasang, dan saat game kembali menaruh dirinya di posisi paling atas.
 - Bisa ikut menyala bersama Windows (mati secara default).
 
 <a id="anti-cheat"></a>
@@ -151,7 +151,7 @@ Yang dipakainya hanyalah fitur Windows biasa yang bisa dipakai aplikasi desktop 
 <details>
 <summary><b>Windows SmartScreen atau antivirus memberi peringatan soal RustAim. Apakah aman?</b></summary>
 
-RustAim belum ditandatangani secara digital, dan program baru yang baru diunduh sedikit orang memang sering diberi peringatan. Di SmartScreen, klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan).
+RustAim belum ditandatangani secara digital, dan program baru yang belum banyak diunduh orang memang sering diberi peringatan. Di SmartScreen, klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan).
 
 Untuk memastikan file yang kamu punya memang hasil build GitHub, bandingkan hash installer dengan file `.sha256` di sebelahnya pada halaman rilis:
 
@@ -159,7 +159,7 @@ Untuk memastikan file yang kamu punya memang hasil build GitHub, bandingkan hash
 Get-FileHash .\RustAim-setup-*.exe
 ```
 
-Mulai v0.6, setiap rilis juga mencatat bahwa GitHub membuatnya dari repositori ini, dan `gh attestation verify RustAim-setup-x.y.z.exe --repo handy-z1/RustAim` bisa memeriksanya. Kalau antivirus masih menandainya, tolong [buka issue](https://github.com/handy-z1/RustAim/issues/new/choose) dengan menyebut nama antivirusnya, supaya kami bisa melaporkan alarm palsu itu. Kamu juga bisa [build RustAim sendiri](#build-it-yourself).
+Mulai v0.6, setiap rilis juga mencatat bahwa GitHub membuatnya dari repositori ini, dan `gh attestation verify RustAim-setup-x.y.z.exe --repo handy-z1/RustAim` bisa memeriksanya. Kalau antivirus masih menandainya, tolong [buka issue](https://github.com/handy-z1/RustAim/issues/new/choose) dengan menyebut nama antivirusnya, supaya kami bisa melaporkannya sebagai false positive. Kamu juga bisa [build RustAim sendiri](#build-it-yourself).
 
 </details>
 
@@ -176,7 +176,7 @@ Mulai v0.6, setiap rilis juga mencatat bahwa GitHub membuatnya dari repositori i
 <details>
 <summary><b>Crosshair tidak bereaksi saat aku membidik atau menembak di game.</b></summary>
 
-Kalau game berjalan sebagai administrator, Windows tidak meneruskan tombol mouse-nya ke program yang tidak berjalan sebagai administrator. RustAim juga perlu dijalankan sebagai administrator. Lakukan itu hanya kalau memang perlu: program dengan hak administrator bisa menimbulkan kerusakan lebih besar kalau ada yang salah.
+Kalau game berjalan sebagai administrator, Windows tidak meneruskan tombol mouse-nya ke program yang tidak berjalan sebagai administrator. Dalam hal ini, RustAim juga perlu dijalankan sebagai administrator. Lakukan itu hanya kalau memang perlu: program dengan hak administrator bisa menimbulkan kerusakan lebih besar kalau ada yang salah.
 
 </details>
 
@@ -195,7 +195,7 @@ Pilih crosshair-nya lalu tekan **Ctrl+C** di editor. Itu menyalin kode `RustAim:
 </details>
 
 <details>
-<summary><b>Bagaimana cara menghapusnya?</b></summary>
+<summary><b>Bagaimana cara uninstall RustAim?</b></summary>
 
 1. Buka **Settings > Apps > Installed apps** di Windows, cari RustAim, lalu pilih **Uninstall**. Ini akan menutup RustAim dan mematikan **Start with Windows** (ikut menyala bersama Windows) untukmu.
 2. Preset kamu tetap disimpan, siapa tahu kamu kembali. Untuk menghapusnya juga, hapus folder `%APPDATA%\RustAim`.
@@ -214,14 +214,14 @@ Di editor, klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihny
 |---|---|
 | Roda mouse, + dan - | Zoom |
 | Seret di tempat kosong, atau tombol tengah | Geser kanvas |
-| F, G | Pas-kan crosshair, tampilkan atau sembunyikan grid |
+| F, G | Paskan tampilan ke crosshair, tampilkan atau sembunyikan grid |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+1 sampai Ctrl+9 | Pilih preset |
 | Ctrl+D, Del | Duplikat atau hapus preset |
 | Ctrl+C | Salin crosshair sebagai kode RustAim |
 | Ctrl+V | Impor kode RustAim, Valorant, atau CS2, atau pakai gambar yang disalin |
 | V, P, E | Pilih, pensil, penghapus |
-| L, R, O | Garis, persegi, elips. Shift membuatnya sama sisi. |
+| L, R, O | Garis, persegi panjang, elips. Tahan Shift untuk mengunci garis ke horizontal, vertikal, atau 45°, membuat persegi, atau membuat lingkaran. |
 | B, I | Isi area, ambil warna |
 | Tombol kanan mouse | Menghapus saat alat gambar dipilih |
 | Esc | Kembali ke mode pilih |
@@ -286,7 +286,7 @@ Setiap entri `[[presets]]` adalah satu crosshair. Ukuran dalam piksel fisik dan 
 | `image.rotation` | `0` | Memutar gambar dalam derajat |
 | `image.recolor`, `.remove_background` | `false` | |
 | `motion.kind` | `"none"` | `"spin"` dan `"pulse"` menggerakkan garis, `"fade"` dan `"rainbow"` mengubah warna |
-| `motion.speed`, `.reach` | `30`, `6` | Putaran per menit, dan seberapa jauh denyutnya |
+| `motion.speed`, `.reach` | `30`, `6` | Siklus per menit, dan seberapa jauh denyutnya |
 | `spread.enabled`, `.reach` | `false`, `8` | Merenggangkan garis selama tombol kiri mouse ditahan |
 | `drawing` | kosong | `rows` berisi huruf, satu untuk tiap piksel. Setiap huruf mewakili salah satu `colors`. `left` dan `top` menentukan titik mulainya. |
 

@@ -197,7 +197,7 @@ Get-FileHash .\RustAim-setup-*.exe
 <details>
 <summary><b>怎么卸载？</b></summary>
 
-1. 打开 Windows 的 **设置 > 应用 > 安装的应用**，找到 RustAim，选择 **卸载**。它会关掉 RustAim，并替你关掉 **Start with Windows**（开机自启）。
+1. 打开 Windows 的 **设置 > 应用 > 已安装的应用**，找到 RustAim，选择 **卸载**。它会关掉 RustAim，并替你关掉 **Start with Windows**（开机自启）。
 2. 预设会保留，方便你以后再用。如果连预设也不要了，删掉 `%APPDATA%\RustAim` 文件夹。
 
 </details>
@@ -214,16 +214,16 @@ Get-FileHash .\RustAim-setup-*.exe
 |---|---|
 | 滚轮、+ 和 - | 缩放 |
 | 拖动空白处，或按住中键拖动 | 移动画布 |
-| F、G | 让准星适应画布，显示或隐藏网格 |
+| F、G | 缩放到刚好显示整个准星，显示或隐藏网格 |
 | Ctrl+Z、Ctrl+Y | 撤销、重做 |
 | Ctrl+1 到 Ctrl+9 | 选择预设 |
 | Ctrl+D、Del | 复制或删除预设 |
 | Ctrl+C | 把准星复制成 RustAim 代码 |
 | Ctrl+V | 导入 RustAim、Valorant 或 CS2 代码，或者使用复制的图片 |
 | V、P、E | 选择、铅笔、橡皮 |
-| L、R、O | 直线、矩形、椭圆。按住 Shift 画正的。 |
+| L、R、O | 直线、矩形、椭圆。按住 Shift 时，直线锁定为水平、垂直或 45°，矩形变成正方形，椭圆变成正圆。 |
 | B、I | 填充区域、取色 |
-| 鼠标右键 | 选着绘图工具时擦除 |
+| 鼠标右键 | 选中绘图工具时用来擦除 |
 | Esc | 回到选择工具 |
 
 | 默认全局快捷键 | |
@@ -286,7 +286,7 @@ Get-FileHash .\RustAim-setup-*.exe
 | `image.rotation` | `0` | 按角度旋转图片 |
 | `image.recolor`、`.remove_background` | `false` | |
 | `motion.kind` | `"none"` | `"spin"` 和 `"pulse"` 让线条动，`"fade"` 和 `"rainbow"` 改变颜色 |
-| `motion.speed`、`.reach` | `30`、`6` | 每分钟转几圈，以及脉动的幅度 |
+| `motion.speed`、`.reach` | `30`、`6` | 每分钟循环几次，以及脉动的幅度 |
 | `spread.enabled`、`.reach` | `false`、`8` | 按住鼠标左键时让线条散开 |
 | `drawing` | 空 | 由字母组成的 `rows`，每个字母是一个像素，代表 `colors` 里的一种颜色。`left` 和 `top` 指定从哪里开始画。 |
 
