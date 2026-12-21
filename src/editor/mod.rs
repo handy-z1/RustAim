@@ -313,6 +313,8 @@ pub struct Editor {
     /// The shapes to choose from.
     figures: Vec<(Figure, Look)>,
     preset_list: ScrollHandle,
+    /// The properties on the right.
+    inspector_list: ScrollHandle,
     recording: Option<HotkeySlot>,
     /// What is being chosen on the Settings page.
     picker: Option<Picker>,
@@ -397,6 +399,7 @@ impl Editor {
                 .collect(),
             figures: Figure::ALL.into_iter().filter_map(figure_icon).collect(),
             preset_list: ScrollHandle::new(),
+            inspector_list: ScrollHandle::new(),
             recording: None,
             picker: None,
             status: None,
@@ -570,6 +573,8 @@ impl Editor {
         }
         if self.layer != layer {
             self.layer = layer;
+            // Its properties come first.
+            self.inspector_list.set_offset(Point::default());
             // An empty drawing has nothing to select.
             let empty = self.config.active_crosshair().drawing.is_empty();
             self.pen.tool = if layer == Layer::Drawing && empty {
@@ -591,6 +596,10 @@ impl Editor {
             self.layer = used.unwrap_or(self.layer);
         }
         self.pen.tool = Tool::Select;
+        // The pen goes on in the drawing's own color, not in a green it may not have.
+        if let Some(color) = most_used(crosshair.drawing.pixels().map(|(_, color)| color)) {
+            self.pen.color = color;
+        }
         self.preset_list.scroll_to_item(self.config.active);
     }
 
@@ -1000,6 +1009,7 @@ impl Editor {
             .find(|other| *other != slot && !text.is_empty() && other.get(&self.config) == text);
         if let Some(other) = taken {
             let label = other.label(&self.config);
+            let text = fields::shown(&text);
             self.say(format!("{text} is already used for \"{label}\"."), cx);
             return;
         }
@@ -1190,6 +1200,19 @@ impl Render for Editor {
     }
 }
 
+/// The color that comes most often, if any comes at all.
+fn most_used(colors: impl Iterator<Item = Color>) -> Option<Color> {
+    let mut counts: Vec<(Color, usize)> = Vec::new();
+    for color in colors {
+        match counts.iter_mut().find(|(other, _)| *other == color) {
+            Some((_, count)) => *count += 1,
+            None => counts.push((color, 1)),
+        }
+    }
+    let most = counts.into_iter().max_by_key(|(_, count)| *count);
+    most.map(|(color, _)| color)
+}
+
 fn drawn(crosshair: Crosshair) -> Drawn {
     let look = Look::new(&crosshair);
     (crosshair, look)
@@ -1345,6 +1368,16 @@ mod tests {
         editor.read_with(cx, |editor, _| {
             assert_eq!(editor.config.presets.len(), 3);
         });
+    }
+
+    #[test]
+    fn the_pen_takes_the_most_used_color() {
+        let [red, blue] = [(255, 0), (0, 255)].map(|(r, b)| Color { r, g: 0, b, a: 255 });
+        assert_eq!(
+            most_used([red, blue, blue, red, blue].into_iter()),
+            Some(blue)
+        );
+        assert_eq!(most_used(std::iter::empty()), None);
     }
 
     #[gpui::test]

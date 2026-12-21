@@ -6,11 +6,11 @@ use gpui::{
 };
 
 use super::{
-    Editor, LEFT, MAX_PRESETS, Page,
+    Editor, LEFT, MAX_PRESETS, Page, fields,
     history::Kind,
     layers::Layer,
     preview, theme,
-    widgets::{Label, control, heading, icon, icon_button},
+    widgets::{Label, control, heading, hint, icon, icon_button},
 };
 use crate::config::Crosshair;
 
@@ -83,14 +83,8 @@ impl Editor {
             .drag_over::<DraggedPreset>(|style, _, _, _| style.border_color(rgb(theme::MARK)))
             .child(picture.flex_shrink_0().size(px(28.)))
             .child(div().flex_1().min_w_0().truncate().child(name))
-            .child(
-                div()
-                    .mr(px(4.))
-                    .text_size(px(11.))
-                    .text_color(rgb(theme::DIM))
-                    // The ones that Ctrl and a digit select.
-                    .children((index < 9).then(|| (index + 1).to_string())),
-            )
+            // The ones that Ctrl and a digit select.
+            .children((index < 9).then(|| self.preset_key(index)))
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.select_preset(index, window, cx);
                 this.open_page(Page::Design, window, cx);
@@ -104,19 +98,41 @@ impl Editor {
             .into_any_element()
     }
 
+    /// The digit that picks a preset in the editor, and what it means.
+    fn preset_key(&self, index: usize) -> Stateful<Div> {
+        let digit = index + 1;
+        let hotkey = &self.config.presets[index].hotkey;
+        let about = if hotkey.is_empty() {
+            format!("Ctrl+{digit} picks it while the editor is open")
+        } else {
+            let hotkey = fields::shown(hotkey);
+            format!("Ctrl+{digit} picks it in the editor, {hotkey} anywhere")
+        };
+        div()
+            .id(("preset-key", index))
+            .mr(px(4.))
+            .text_size(px(11.))
+            .text_color(rgb(theme::DIM))
+            .child(digit.to_string())
+            .tooltip(hint(about))
+    }
+
     fn layer_row(&self, layer: Layer, cx: &mut Context<Self>) -> AnyElement {
         let crosshair = self.config.active_crosshair();
         let on = layer.is_on(crosshair);
+        // A hidden layer shows no color, so that only what is on looks on.
         let color = match layer {
+            _ if !on => None,
             Layer::Drawing => None,
             Layer::Image if !crosshair.image.recolor => None,
             _ => Some(self.paint_of(layer).get(crosshair)),
         };
+        // Round, so that a dark one isn't taken for an empty checkbox.
         let chip = color.map(|color| {
             div()
                 .mr(px(4.))
                 .size(px(12.))
-                .rounded(px(2.))
+                .rounded(px(6.))
                 .border_1()
                 .border_color(rgb(theme::MARK))
                 .bg(rgb(u32::from_be_bytes([0, color.r, color.g, color.b])))

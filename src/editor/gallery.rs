@@ -50,9 +50,9 @@ impl Editor {
         )
         .on_click(cx.listener(|this, _, window, cx| this.choose_picture(true, window, cx)));
         let about = if full {
-            "All places are used. Delete a crosshair to add another."
+            format!("All {MAX_PRESETS} presets are used. Delete one to add another.")
         } else {
-            "Or pick one to start from. You can change everything about it."
+            "Or pick one to start from. You can change everything about it.".into()
         };
         div()
             .id("gallery")

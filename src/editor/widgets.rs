@@ -28,7 +28,6 @@ pub mod icon {
     pub const MINIMIZE: &str = "\u{E921}";
     pub const MINUS: &str = "\u{E738}";
     pub const REDO: &str = "\u{E7A6}";
-    pub const RESET: &str = "\u{E777}";
     pub const SHOWN: &str = "\u{E7B3}";
     pub const SETTINGS: &str = "\u{E713}";
     pub const UNDO: &str = "\u{E7A7}";

@@ -59,12 +59,17 @@ struct App {
 }
 
 impl App {
+    /// As at sign-in, without the editor, which would come to the front.
     fn start(name: &str, config: &str) -> Self {
+        Self::start_with(name, config, &["--tray"])
+    }
+
+    fn start_with(name: &str, config: &str, args: &[&str]) -> Self {
         let folder = std::env::temp_dir().join(format!("rustaim-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&folder);
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("config.toml"), config).unwrap();
-        let process = Self::command(&folder).spawn().unwrap();
+        let process = Self::command(&folder).args(args).spawn().unwrap();
         Self { process, folder }
     }
 
@@ -292,14 +297,25 @@ fn starting_again_opens_the_editor() {
     let (index, status) = ended.unwrap();
     assert!(status.success(), "handing over failed with {status}");
     let running = if index == 0 { &second } else { &first };
+    wait_for_editor(running);
+    assert!(running.overlay().is_some());
+}
+
+#[test]
+#[ignore = "opens the editor"]
+fn starting_by_hand_opens_the_editor() {
+    let app = App::start_with("by-hand", CONFIG, &[]);
+    wait_for_editor(&app);
+    assert!(app.overlay().is_some());
+}
+
+fn wait_for_editor(app: &App) {
     wait_until("the editor shows", || {
         let size = |window: &HWND| width(*window);
-        running
-            .windows()
+        app.windows()
             .iter()
             .any(|it| visible(*it) && size(it) > 300)
     });
-    assert!(running.overlay().is_some());
 }
 
 #[test]

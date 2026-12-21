@@ -12,6 +12,13 @@ The release workflow copies the part for a version into its GitHub release, so a
 - Delete alone no longer deletes the preset. Use Ctrl+Delete or the Delete button at the top.
 - The editor opens on a part that the preset shows, not on hidden lines.
 - Starting RustAim from the Start menu opens the editor. Start with Windows still starts it in the tray.
+- Hidden layers no longer show a color, so it's clear which parts are on. The outline's color is a dot, not something that looks like an empty checkbox.
+- Choosing a layer scrolls its settings into view.
+- **Share** in the top bar goes to the ways to share a crosshair. **Reset** is a word now, away from Undo and Redo, whose arrows its symbol looked like.
+- "Turn layers to pixels" is now **Convert to drawing**, and says that Undo brings the layers back.
+- The numbers next to presets explain themselves: Ctrl and that number picks the preset in the editor.
+- Hotkeys with the Windows key show as Win, as RustAim's hints call it, not Super. The position button says Center.
+- The pen starts in the drawing's own main color instead of green.
 
 ## [0.6.0] - 2026-12-21
 

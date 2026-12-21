@@ -35,6 +35,7 @@ impl Editor {
             .w(px(RIGHT))
             .h_full()
             .overflow_y_scroll()
+            .track_scroll(&self.inspector_list)
             .bg(rgb(theme::PANEL))
             .border_l_1()
             .border_color(rgb(theme::RAISED))
@@ -132,7 +133,7 @@ impl Editor {
     }
 
     fn position(&self, window: &Window, cx: &mut Context<Self>) -> Div {
-        let centre = button("centre", "Centre")
+        let centre = button("centre", "Center")
             .h(px(22.))
             .px(px(8.))
             .text_size(px(12.))

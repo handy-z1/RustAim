@@ -89,7 +89,7 @@ To update, run the installer of the newer version. It closes RustAim first and k
 
 **Make a crosshair**
 - **Draw it pixel by pixel:** pencil, eraser, line, rectangle, ellipse, fill, color picker and mirroring.
-- **Use a picture:** choose a PNG, JPG, GIF, WebP or BMP file, drop it on the editor or paste it. RustAim can tilt it, remove its background, color it or turn it into pixels that you can draw on.
+- **Use a picture:** choose a PNG, JPG, GIF, WebP or BMP file, drop it on the editor or paste it. RustAim can tilt it, remove its background, color it or convert it to a drawing that you can change pixel by pixel.
 - **Build it from layers:** 1 to 12 lines at any angle, outer lines, dot, circle, outline and nine shapes, from triangle and chevron to star and heart. Most layers can have a color of their own.
 - **Make it move:** spin, pulse, fade or run through all colors at any speed, and spread while you fire.
 - **Bring your game crosshair:** press Ctrl+V anywhere in the editor to import a Valorant or CS2 crosshair code.

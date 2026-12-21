@@ -309,6 +309,12 @@ impl HotkeySlot {
     }
 }
 
+/// A hotkey as people know it. The config says Super for the Windows key, as the hotkey library
+/// wants.
+pub fn shown(hotkey: &str) -> String {
+    hotkey.replace("Super", "Win")
+}
+
 /// The config text for a pressed key combination, such as "Ctrl+Alt+F9".
 pub fn hotkey_text(keystroke: &Keystroke) -> Result<String, &'static str> {
     let modifiers = keystroke.modifiers;

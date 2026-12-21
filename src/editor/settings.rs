@@ -4,7 +4,7 @@ use gpui::{AnyElement, Context, Div, ElementId, Stateful, div, prelude::*, px, r
 
 use super::{
     Editor,
-    fields::HotkeySlot,
+    fields::{self, HotkeySlot},
     theme,
     widgets::{button, caption, segment, segments, switch},
 };
@@ -137,7 +137,7 @@ impl Editor {
         let text = match slot.get(&self.config) {
             _ if recording => "Press keys",
             "" => "None",
-            text => text,
+            text => &fields::shown(text),
         };
         let id = match slot {
             HotkeySlot::Toggle => ElementId::from("hotkey-toggle"),

@@ -85,7 +85,7 @@ impl Editor {
             }
         };
         let said = if crosshair.image.enabled && !crosshair.image.file.is_empty() {
-            "Copied without the picture. Turn it into pixels first to share it, too."
+            "Copied without the picture. Convert it to a drawing first to share it, too."
         } else {
             "Copied. Others can paste it into RustAim with Ctrl+V."
         };

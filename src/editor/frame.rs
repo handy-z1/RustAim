@@ -1,10 +1,12 @@
 //! What surrounds every page: the top bar and the messages.
 
-use gpui::{AnyElement, Context, Div, WindowControlArea, div, prelude::*, px, rgb};
+use gpui::{
+    AnyElement, Context, Div, Stateful, Window, WindowControlArea, div, point, prelude::*, px, rgb,
+};
 
 use super::{
     BAR, Editor, LEFT, MAX_PRESETS, Page, RIGHT, theme,
-    widgets::{button, hint, icon, icon_button, switch, text_input},
+    widgets::{button, control, hint, icon, icon_button, switch, text_input},
 };
 use crate::app::Event;
 
@@ -124,8 +126,11 @@ impl Editor {
     }
 
     fn preset_tools(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        // Gives way first when the window is narrow.
         let name = div()
             .w(px(190.))
+            .min_w(px(110.))
+            .flex_shrink(1.)
             .mr(px(8.))
             .text_size(px(16.))
             .child(text_input(&self.name, true));
@@ -144,8 +149,6 @@ impl Editor {
                 count < MAX_PRESETS,
             )
             .on_click(cx.listener(|this, _, window, cx| this.duplicate_preset(window, cx))),
-            icon_button("reset", icon::RESET, "Start over from the default", true)
-                .on_click(cx.listener(|this, _, window, cx| this.reset_preset(window, cx))),
             icon_button(
                 "delete",
                 icon::DELETE,
@@ -154,11 +157,30 @@ impl Editor {
             )
             .on_click(cx.listener(|this, _, window, cx| this.delete_preset(window, cx))),
         ];
+        // In words, and away from Undo and Redo, whose arrows its symbol would look like.
+        let reset = word_button("reset", "Reset")
+            .tooltip(hint("Start this preset over from the default crosshair"))
+            .on_click(cx.listener(|this, _, window, cx| this.reset_preset(window, cx)));
+        let share = word_button("share", "Share")
+            .tooltip(hint(
+                "Copy it as a code, for a game, or save it as a picture",
+            ))
+            .on_click(cx.listener(|this, _, window, cx| this.show_sharing(window, cx)));
         let mut tools = vec![name.into_any_element()];
         tools.extend(history.map(IntoElement::into_any_element));
         tools.push(div().w(px(10.)).into_any_element());
         tools.extend(preset.map(IntoElement::into_any_element));
+        tools.push(reset.into_any_element());
+        tools.push(share.into_any_element());
         tools
+    }
+
+    /// Scrolls the properties down to the ways to share the crosshair, which come last.
+    fn show_sharing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_page(Page::Design, window, cx);
+        // The panel stops at its end.
+        self.inspector_list.set_offset(point(px(0.), px(-100_000.)));
+        cx.notify();
     }
 
     /// The latest message, over the page.
@@ -217,4 +239,15 @@ impl Editor {
                 .child(message),
         )
     }
+}
+
+/// A button in words, as quiet as the symbols next to it.
+fn word_button(id: &'static str, label: &'static str) -> Stateful<Div> {
+    control(id)
+        .h(px(32.))
+        .px(px(10.))
+        .rounded(px(6.))
+        .text_color(rgb(theme::DIM))
+        .hover(|style| style.bg(rgb(theme::RAISED)).text_color(rgb(theme::TEXT)))
+        .child(label)
 }

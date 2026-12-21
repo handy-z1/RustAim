@@ -175,9 +175,11 @@ impl Editor {
                 this.sync_inputs(window, cx);
             }),
         );
-        let convert = wide_button("convert", "Turn into pixels")
+        let convert = wide_button("convert", "Convert to drawing")
             .w_full()
-            .tooltip(hint("Makes a drawing of it, to change pixel by pixel"))
+            .tooltip(hint(
+                "Replaces the layers with one drawing you can edit pixel by pixel. Undo brings them back.",
+            ))
             .on_click(cx.listener(|this, _, window, cx| this.turn_into_pixels(window, cx)));
         rows.extend([
             div()

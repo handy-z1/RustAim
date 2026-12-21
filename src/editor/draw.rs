@@ -250,7 +250,7 @@ impl Editor {
         let pixels = flat_pixels(crosshair);
         let inside = -REACH..REACH;
         if pixels.is_empty() {
-            self.say("There is nothing to turn into pixels yet.", cx);
+            self.say("There is nothing to convert yet.", cx);
             return;
         }
         if !pixels
@@ -368,8 +368,10 @@ impl Editor {
                 this.edit(Kind::Step, cx, |crosshair| crosshair.drawing.clear());
                 this.say_undoable("Cleared the drawing.", cx);
             }));
-        let convert = wide_button("convert", "Turn layers to pixels")
-            .tooltip(hint("Makes one drawing of everything, to change by hand"))
+        let convert = wide_button("convert", "Convert to drawing")
+            .tooltip(hint(
+                "Replaces the layers with one drawing you can edit pixel by pixel. Undo brings them back.",
+            ))
             .on_click(cx.listener(|this, _, window, cx| this.turn_into_pixels(window, cx)));
         let buttons = div()
             .flex()
