@@ -42,7 +42,7 @@
 </p>
 
 <img src="docs/screenshots/drawing.gif" alt="Crosshair digambar piksel demi piksel di RustAim, dengan pencerminan dan garis tepi, serta crosshair aslinya diperbesar di sudut" width="420">
-
+<video src="https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd" width="100%" controls></video>
 <img src="docs/screenshots/editor.png" alt="Editor RustAim, dengan preset di kiri, crosshair piksel di atas grid yang diperbesar di tengah, dan pratinjau dalam ukuran asli di kanan" width="100%">
 
 <sub>Menggambar crosshair piksel demi piksel. Kolom kanan menampilkannya dalam ukuran asli di atas enam latar.</sub>
