@@ -41,6 +41,8 @@
   <a href="CHANGELOG.md">Catatan perubahan</a>
 </p>
 
+<img src="docs/screenshots/drawing.gif" alt="Crosshair digambar piksel demi piksel di RustAim, dengan pencerminan dan garis tepi, serta crosshair aslinya diperbesar di sudut" width="420">
+
 <img src="docs/screenshots/editor.png" alt="Editor RustAim, dengan preset di kiri, crosshair piksel di atas grid yang diperbesar di tengah, dan pratinjau dalam ukuran asli di kanan" width="100%">
 
 <sub>Menggambar crosshair piksel demi piksel. Kolom kanan menampilkannya dalam ukuran asli di atas enam latar.</sub>
