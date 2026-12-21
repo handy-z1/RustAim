@@ -187,6 +187,8 @@ jobs:
           $p = Start-Process $setup "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$dir" -Wait -PassThru
           if ($p.ExitCode) { throw "Setup ended with $($p.ExitCode)" }
           if (-not (Test-Path "$dir\RustAim.exe")) { throw "RustAim.exe wasn't installed" }
+          # The licenses ship inside the installer only, not as a release file of their own.
+          if (-not (Test-Path "$dir\THIRD-PARTY-NOTICES.txt")) { throw "THIRD-PARTY-NOTICES.txt wasn't installed" }
           $config = Join-Path $env:RUNNER_TEMP config.toml
           "active = 0" | Set-Content $config
           $app = Start-Process "$dir\RustAim.exe" "--config", $config -PassThru
@@ -221,13 +223,10 @@ jobs:
           path: dist
       - uses: actions/download-artifact@v4
         with:
-          name: licenses
-          path: dist
-      - uses: actions/download-artifact@v4
-        with:
           name: installer
           path: dist
-      # The notes carry the installer's hash, and GitHub shows it beside each file, so there's no .sha256 file.
+      # The release holds only the installer. The notes carry its hash, and GitHub shows it too, so there's
+      # no .sha256 file, and the license notices are installed next to RustAim.exe.
       - name: Add the download to the notes
         run: |
           cd dist
@@ -246,6 +245,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          gh release create "$GITHUB_REF_NAME" "$SETUP" THIRD-PARTY-NOTICES.txt \
+          gh release create "$GITHUB_REF_NAME" "$SETUP" \
             --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "RustAim $GITHUB_REF_NAME" --notes-file notes.md

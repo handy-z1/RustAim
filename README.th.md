@@ -331,7 +331,7 @@ cargo build --release
 <a id="license"></a>
 ## สัญญาอนุญาต
 
-เลือกใช้ได้ระหว่าง [Apache License 2.0](LICENSE-APACHE) กับ [MIT license](LICENSE-MIT) ตามที่คุณต้องการ ยกเว้นคราต `crates/gamecodes` ที่ใช้ MIT อย่างเดียว เพราะมีโค้ดจาก [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)) ทุกรีลีสมีไฟล์ `THIRD-PARTY-NOTICES.txt` ที่ระบุสัญญาอนุญาตของทุกอย่างที่อยู่ในไฟล์ exe
+เลือกใช้ได้ระหว่าง [Apache License 2.0](LICENSE-APACHE) กับ [MIT license](LICENSE-MIT) ตามที่คุณต้องการ ยกเว้นคราต `crates/gamecodes` ที่ใช้ MIT อย่างเดียว เพราะมีโค้ดจาก [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)) ตัวติดตั้งจะวางไฟล์ `THIRD-PARTY-NOTICES.txt` ไว้ข้าง `RustAim.exe` ซึ่งระบุสัญญาอนุญาตของทุกอย่างที่อยู่ในไฟล์ exe
 
 ครอสแฮร์สำเร็จรูปชื่อ "Rust" เป็นโลโก้ Rust ของ Rust Foundation ในแบบพิกเซล ใช้ภายใต้ [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ตามที่ระบุไว้ใน[นโยบายเครื่องหมายการค้าของ Rust](https://rustfoundation.org/policy/rust-trademark-policy/) RustAim ไม่ได้มีส่วนเกี่ยวข้องกับ และไม่ได้รับการรับรองจาก Rust Project หรือ Rust Foundation
 

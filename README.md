@@ -320,6 +320,6 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## License
 
-Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option. The `crates/gamecodes` crate is MIT only, because it includes code from [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)). Each release lists the licenses of everything built into the exe in `THIRD-PARTY-NOTICES.txt`.
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT), at your option. The `crates/gamecodes` crate is MIT only, because it includes code from [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)). The installer puts `THIRD-PARTY-NOTICES.txt` next to `RustAim.exe`, with the licenses of everything built into the exe.
 
 The "Rust" ready-made crosshair is a pixel version of the Rust logo by the Rust Foundation, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) as described in the [Rust trademark policy](https://rustfoundation.org/policy/rust-trademark-policy/). RustAim is not affiliated with or endorsed by the Rust Project or the Rust Foundation.

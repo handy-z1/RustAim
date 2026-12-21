@@ -331,7 +331,7 @@ Apa saja yang berubah di tiap versi ada di [catatan perubahan](CHANGELOG.md).
 <a id="license"></a>
 ## Lisensi
 
-Berlisensi di bawah [Apache License 2.0](LICENSE-APACHE) atau [MIT license](LICENSE-MIT), sesuai pilihanmu. Crate `crates/gamecodes` hanya MIT, karena berisi kode dari [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)). Setiap rilis mencantumkan lisensi dari semua yang ada di dalam exe pada `THIRD-PARTY-NOTICES.txt`.
+Berlisensi di bawah [Apache License 2.0](LICENSE-APACHE) atau [MIT license](LICENSE-MIT), sesuai pilihanmu. Crate `crates/gamecodes` hanya MIT, karena berisi kode dari [csgo-sharecode](https://github.com/akiver/csgo-sharecode) ([NOTICE](crates/gamecodes/NOTICE)). Installer menaruh `THIRD-PARTY-NOTICES.txt` di samping `RustAim.exe`, berisi lisensi dari semua yang ada di dalam exe.
 
 Crosshair siap pakai "Rust" adalah versi piksel dari logo Rust milik Rust Foundation, dipakai di bawah [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) sesuai [kebijakan merek dagang Rust](https://rustfoundation.org/policy/rust-trademark-policy/). RustAim tidak berafiliasi dengan, atau didukung oleh, Rust Project maupun Rust Foundation.
 

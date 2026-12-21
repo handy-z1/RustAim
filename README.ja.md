@@ -331,7 +331,7 @@ cargo build --release
 <a id="license"></a>
 ## ライセンス
 
-[Apache License 2.0](LICENSE-APACHE) と [MIT ライセンス](LICENSE-MIT)のどちらかを選んで使えます。`crates/gamecodes` クレートは [csgo-sharecode](https://github.com/akiver/csgo-sharecode) のコードを含むため、MIT のみです（[NOTICE](crates/gamecodes/NOTICE)）。各リリースの `THIRD-PARTY-NOTICES.txt` に、exe に組み込まれたすべてのもののライセンスが載っています。
+[Apache License 2.0](LICENSE-APACHE) と [MIT ライセンス](LICENSE-MIT)のどちらかを選んで使えます。`crates/gamecodes` クレートは [csgo-sharecode](https://github.com/akiver/csgo-sharecode) のコードを含むため、MIT のみです（[NOTICE](crates/gamecodes/NOTICE)）。インストーラーが `RustAim.exe` の横に置く `THIRD-PARTY-NOTICES.txt` に、exe に組み込まれたすべてのもののライセンスが載っています。
 
 既製クロスヘアの「Rust」は、Rust Foundation による Rust ロゴのピクセル版です。[Rust 商標ポリシー](https://rustfoundation.org/policy/rust-trademark-policy/)に従い、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) のもとで使っています。RustAim は Rust Project および Rust Foundation とは関係がなく、承認も受けていません。
 

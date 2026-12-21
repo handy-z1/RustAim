@@ -331,7 +331,7 @@ cargo build --release
 <a id="license"></a>
 ## 许可证
 
-你可以任选 [Apache License 2.0](LICENSE-APACHE) 或 [MIT 许可证](LICENSE-MIT)。`crates/gamecodes` 这个 crate 只用 MIT 许可，因为它包含来自 [csgo-sharecode](https://github.com/akiver/csgo-sharecode) 的代码（[NOTICE](crates/gamecodes/NOTICE)）。每个发布版本都在 `THIRD-PARTY-NOTICES.txt` 里列出了 exe 中所有组件的许可证。
+你可以任选 [Apache License 2.0](LICENSE-APACHE) 或 [MIT 许可证](LICENSE-MIT)。`crates/gamecodes` 这个 crate 只用 MIT 许可，因为它包含来自 [csgo-sharecode](https://github.com/akiver/csgo-sharecode) 的代码（[NOTICE](crates/gamecodes/NOTICE)）。安装程序会在 `RustAim.exe` 旁边放一个 `THIRD-PARTY-NOTICES.txt`，列出了 exe 中所有组件的许可证。
 
 现成准星里的“Rust”是 Rust 基金会的 Rust 标志的像素版，按 [Rust 商标政策](https://rustfoundation.org/policy/rust-trademark-policy/)所述，在 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可下使用。RustAim 与 Rust 项目和 Rust 基金会没有关联，也未获得其认可。
 
