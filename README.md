@@ -52,6 +52,7 @@ https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
 <sub>Drawing a crosshair pixel by pixel. The right column shows it at its actual size on six backgrounds.</sub>
 
 <img src="docs/screenshots/drawing.gif" alt="A crosshair drawn pixel by pixel in RustAim, with mirroring and an outline, and the real crosshair enlarged in the corner" width="420">
+
 </div>
 
 ## Why RustAim
