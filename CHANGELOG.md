@@ -6,6 +6,17 @@ The release workflow copies the part for a version into its GitHub release, so a
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-21
+
+A usability pass over the editor.
+
+### What's new
+
+- **Share** in the top bar takes you to the ways to share a crosshair: as a RustAim code, for Valorant or CS2, or as a PNG.
+- **Reset** is a word now, away from Undo and Redo, whose arrows its symbol looked like.
+- "Turn layers to pixels" is now **Convert to drawing**, and says that Undo brings the layers back.
+- The numbers next to presets explain themselves: Ctrl and that number picks the preset in the editor.
+
 ### Fixed
 
 - Scrolling down the editor's right side no longer changes the numbers it passes, such as the crosshair's position. The wheel changes a number after you click it, or anywhere with Ctrl held.
@@ -14,11 +25,14 @@ The release workflow copies the part for a version into its GitHub release, so a
 - Starting RustAim from the Start menu opens the editor. Start with Windows still starts it in the tray.
 - Hidden layers no longer show a color, so it's clear which parts are on. The outline's color is a dot, not something that looks like an empty checkbox.
 - Choosing a layer scrolls its settings into view.
-- **Share** in the top bar goes to the ways to share a crosshair. **Reset** is a word now, away from Undo and Redo, whose arrows its symbol looked like.
-- "Turn layers to pixels" is now **Convert to drawing**, and says that Undo brings the layers back.
-- The numbers next to presets explain themselves: Ctrl and that number picks the preset in the editor.
-- Hotkeys with the Windows key show as Win, as RustAim's hints call it, not Super. The position button says Center.
 - The pen starts in the drawing's own main color instead of green.
+- Hotkeys with the Windows key show as Win, not Super. The position button says Center.
+
+### Known limits
+
+- The installer isn't code-signed yet, so Windows SmartScreen may warn you the first time.
+- RustAim never hooks into a game, so it can't show over true exclusive fullscreen. Use borderless or windowed fullscreen.
+- Windows 10 and 11 only.
 
 ## [0.6.0] - 2026-12-21
 
@@ -110,5 +124,6 @@ The first release.
 
 - The exe isn't code-signed yet, so Windows SmartScreen may warn you the first time.
 
-[Unreleased]: https://github.com/handy-z1/RustAim/compare/v0.6.0...main
+[Unreleased]: https://github.com/handy-z1/RustAim/compare/v0.6.1...main
+[0.6.1]: https://github.com/handy-z1/RustAim/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/handy-z1/RustAim/releases/tag/v0.6.0
