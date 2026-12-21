@@ -149,7 +149,7 @@ impl Editor {
             icon_button(
                 "delete",
                 icon::DELETE,
-                "Delete this preset (Del)",
+                "Delete this preset (Ctrl+Del)",
                 count > 1,
             )
             .on_click(cx.listener(|this, _, window, cx| this.delete_preset(window, cx))),

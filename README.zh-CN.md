@@ -217,7 +217,7 @@ Get-FileHash .\RustAim-setup-*.exe
 | F、G | 缩放到刚好显示整个准星，显示或隐藏网格 |
 | Ctrl+Z、Ctrl+Y | 撤销、重做 |
 | Ctrl+1 到 Ctrl+9 | 选择预设 |
-| Ctrl+D、Del | 复制或删除预设 |
+| Ctrl+D、Ctrl+Del | 复制或删除预设 |
 | Ctrl+C | 把准星复制成 RustAim 代码 |
 | Ctrl+V | 导入 RustAim、Valorant 或 CS2 代码，或者使用复制的图片 |
 | V、P、E | 选择、铅笔、橡皮 |

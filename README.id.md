@@ -217,7 +217,7 @@ Di editor, klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihny
 | F, G | Paskan tampilan ke crosshair, tampilkan atau sembunyikan grid |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+1 sampai Ctrl+9 | Pilih preset |
-| Ctrl+D, Del | Duplikat atau hapus preset |
+| Ctrl+D, Ctrl+Del | Duplikat atau hapus preset |
 | Ctrl+C | Salin crosshair sebagai kode RustAim |
 | Ctrl+V | Impor kode RustAim, Valorant, atau CS2, atau pakai gambar yang disalin |
 | V, P, E | Pilih, pensil, penghapus |

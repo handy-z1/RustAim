@@ -175,6 +175,7 @@ pub async fn run(
     path: PathBuf,
     instance: &str,
     after_crash: bool,
+    at_sign_in: bool,
     cx: &mut AsyncApp,
 ) -> Result<()> {
     let (events, queue) = mpsc::unbounded();
@@ -226,7 +227,9 @@ pub async fn run(
         cx.on_window_closed(move |_, _| on_window_closed(Event::EditorClosed))
             .detach();
     });
-    if first_run {
+    // Started by hand, from the Start menu or a shortcut: show what was started. Not when
+    // Windows starts it at sign-in, or after a crash, which may be in the middle of a game.
+    if first_run || !(at_sign_in || after_crash) {
         let _ = events.unbounded_send(Event::OpenEditor);
     }
 

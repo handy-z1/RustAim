@@ -92,7 +92,8 @@ fn run() -> Result<()> {
     let app_result = Rc::clone(&result);
     application.run(move |cx| {
         cx.spawn(async move |cx| {
-            *app_result.borrow_mut() = app::run(path, &instance, args.after_crash, cx).await;
+            *app_result.borrow_mut() =
+                app::run(path, &instance, args.after_crash, args.tray, cx).await;
             cx.update(|cx| cx.quit());
         })
         .detach();
@@ -104,6 +105,8 @@ fn run() -> Result<()> {
 struct Args {
     config: Option<PathBuf>,
     after_crash: bool,
+    /// Started with Windows: no editor, only the tray icon and the crosshair.
+    tray: bool,
 }
 
 impl Args {
@@ -117,7 +120,8 @@ impl Args {
                     parsed.config = Some(path.into());
                 }
                 Some(AFTER_CRASH) => parsed.after_crash = true,
-                _ => bail!("unknown argument {arg:?}; usage: rustaim [--config <path>]"),
+                Some(autostart::TRAY) => parsed.tray = true,
+                _ => bail!("unknown argument {arg:?}; usage: rustaim [--config <path>] [--tray]"),
             }
         }
         Ok(parsed)
@@ -148,9 +152,9 @@ mod tests {
     fn arguments() {
         let parse = |args: &[&str]| Args::parse(args.iter().map(OsString::from));
         assert_eq!(parse(&[]).unwrap(), Args::default());
-        let all = parse(&["--config", "a b.toml", AFTER_CRASH]).unwrap();
+        let all = parse(&["--config", "a b.toml", AFTER_CRASH, "--tray"]).unwrap();
         assert_eq!(all.config, Some("a b.toml".into()));
-        assert!(all.after_crash);
+        assert!(all.after_crash && all.tray);
         assert!(parse(&["--config"]).is_err() && parse(&["--help"]).is_err());
     }
 }

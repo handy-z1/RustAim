@@ -405,6 +405,8 @@ impl Editor {
             code,
             _subscriptions: subscriptions,
         };
+        // Otherwise the properties may be those of a layer the preset doesn't show.
+        this.show_used_layer();
         this.sync_inputs(window, cx);
         this
     }
@@ -484,8 +486,12 @@ impl Editor {
         if before.differs(config) {
             self.history.record(before, Kind::Step);
         }
+        let switched = self.config.active != config.active;
         self.config = config.clone();
         self.typed = None;
+        if switched {
+            self.show_used_layer();
+        }
         self.sync_inputs(window, cx);
     }
 
@@ -855,6 +861,8 @@ impl Editor {
                 "y" => self.redo(window, cx),
                 "c" => self.copy_code(cx),
                 "d" => self.duplicate_preset(window, cx),
+                // Not Delete alone, which people press to remove what they selected.
+                "delete" => self.delete_preset(window, cx),
                 "v" => {
                     if !self.paste_crosshair(window, cx) {
                         self.say("The clipboard has no picture and no crosshair code.", cx);
@@ -879,7 +887,6 @@ impl Editor {
                 "f" => self.fit(cx),
                 "=" | "+" => self.change_zoom(1, None, window, cx),
                 "-" => self.change_zoom(-1, None, window, cx),
-                "delete" => self.delete_preset(window, cx),
                 "escape" => self.set_tool(Tool::Select, window, cx),
                 key => {
                     if let Some(tool) = Tool::from_key(key) {
@@ -1337,6 +1344,35 @@ mod tests {
         cx.simulate_keystrokes("ctrl-y");
         editor.read_with(cx, |editor, _| {
             assert_eq!(editor.config.presets.len(), 3);
+        });
+    }
+
+    #[gpui::test]
+    fn delete_alone_keeps_the_preset(cx: &mut TestAppContext) {
+        let (editor, cx) = open(cx);
+        let count = Config::default().presets.len();
+        cx.simulate_keystrokes("delete");
+        editor.read_with(cx, |editor, _| {
+            assert_eq!(editor.config.presets.len(), count);
+        });
+        cx.simulate_keystrokes("ctrl-delete");
+        editor.read_with(cx, |editor, _| {
+            assert_eq!(editor.config.presets.len(), count - 1);
+        });
+    }
+
+    #[gpui::test]
+    fn the_editor_opens_on_a_layer_that_shows(cx: &mut TestAppContext) {
+        cx.update(theme::init);
+        let mut config = Config::default();
+        let mut presets = config.presets.iter();
+        let without_lines = presets.position(|preset| !Layer::Lines.is_on(preset));
+        config.active = without_lines.expect("a default preset has no lines");
+        let (events, _) = futures::channel::mpsc::unbounded();
+        let (editor, cx) =
+            cx.add_window_view(|window, cx| Editor::new(config, false, true, events, window, cx));
+        editor.read_with(cx, |editor, _| {
+            assert!(editor.layer.is_on(editor.config.active_crosshair()));
         });
     }
 

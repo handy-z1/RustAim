@@ -484,7 +484,12 @@ impl Editor {
                     this.hover(None, cx);
                 }
             }))
-            .on_scroll(cx.listener(move |this, event: &ScrollEvent, _, cx| {
+            // Otherwise the wheel would change every number it passes on the way down the panel.
+            .on_scroll(cx.listener(move |this, event: &ScrollEvent, window, cx| {
+                let chosen = this.number_of(field).focus.is_focused(window);
+                if !chosen && !event.modifiers.control {
+                    return;
+                }
                 let direction = scroll_direction(event);
                 if direction != 0 {
                     let step = if event.modifiers.shift { 10 } else { 1 };

@@ -199,7 +199,7 @@ Select it and press **Ctrl+C** in the editor. That copies a short `RustAim:` cod
 
 ## Keyboard shortcuts
 
-In the editor, click a layer on the canvas or in the list, then pull its white handles or change its properties. You can also drag or scroll a number, or click it and type. Hold Shift for bigger steps, or Alt while dragging for smaller ones. Double-click puts the default back.
+In the editor, click a layer on the canvas or in the list, then pull its white handles or change its properties. You can also drag a number, or click it and type or scroll. Ctrl and the wheel change any number. Hold Shift for bigger steps, or Alt while dragging for smaller ones. Double-click puts the default back.
 
 <details>
 <summary><b>All shortcuts</b></summary>
@@ -211,7 +211,7 @@ In the editor, click a layer on the canvas or in the list, then pull its white h
 | F, G | Fit the crosshair, show or hide the grid |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Ctrl+1 to Ctrl+9 | Pick a preset |
-| Ctrl+D, Del | Duplicate or delete the preset |
+| Ctrl+D, Ctrl+Del | Duplicate or delete the preset |
 | Ctrl+C | Copy the crosshair as a RustAim code |
 | Ctrl+V | Import a RustAim, Valorant or CS2 code, or use a copied picture |
 | V, P, E | Select, pencil, eraser |

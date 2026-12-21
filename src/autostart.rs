@@ -19,6 +19,8 @@ const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 const APPROVED: PCWSTR =
     w!("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run");
 const NAME: PCWSTR = w!("RustAim");
+/// Starts RustAim in the tray without opening the editor, as at sign-in.
+pub const TRAY: &str = "--tray";
 
 /// Whether Windows will start this exe with this config.
 pub fn enabled(config: &Path) -> bool {
@@ -29,17 +31,29 @@ pub fn enabled(config: &Path) -> bool {
 }
 
 /// If Windows starts RustAim with this config from another place, such as an older copy in
-/// Downloads, it starts this exe instead from now on. Returns whether it changed.
+/// Downloads, or without [`TRAY`] as versions up to 0.6 did, it starts this exe the current way
+/// from now on. Returns whether it changed.
 pub fn follow(config: &Path) -> Result<bool> {
     let command = command(config)?;
     let Some(registered) = registered() else {
         return Ok(false);
     };
-    if !is_moved(&registered, &command) || turned_off() {
+    if !is_outdated(&registered, &command) || turned_off() {
         return Ok(false);
     }
     set(config, true)?;
     Ok(true)
+}
+
+/// Whether `registered` starts RustAim with the same config as `command`, but not as it does.
+fn is_outdated(registered: &str, command: &str) -> bool {
+    let without_tray = |line: &str| {
+        let line = line.strip_suffix(TRAY).map_or(line, str::trim_end);
+        line.to_owned()
+    };
+    let (old, new) = (without_tray(registered), without_tray(command));
+    let same = old.eq_ignore_ascii_case(&new) && !registered.eq_ignore_ascii_case(command);
+    same || is_moved(&old, &new)
 }
 
 /// Whether `registered` starts another exe than `command` does, with the same config.
@@ -105,9 +119,9 @@ fn command(config: &Path) -> Result<String> {
 fn command_line(exe: &Path, config: &Path, default_config: &Path) -> String {
     let exe = exe.display();
     if config == default_config {
-        format!("\"{exe}\"")
+        format!("\"{exe}\" {TRAY}")
     } else {
-        format!("\"{exe}\" --config \"{}\"", config.display())
+        format!("\"{exe}\" --config \"{}\" {TRAY}", config.display())
     }
 }
 
@@ -146,12 +160,27 @@ mod tests {
         let default = Path::new("C:\\config.toml");
         assert_eq!(
             command_line(exe, default, default),
-            "\"C:\\My Apps\\rustaim.exe\""
+            "\"C:\\My Apps\\rustaim.exe\" --tray"
         );
         assert_eq!(
             command_line(exe, Path::new("D:\\a b.toml"), default),
-            "\"C:\\My Apps\\rustaim.exe\" --config \"D:\\a b.toml\""
+            "\"C:\\My Apps\\rustaim.exe\" --config \"D:\\a b.toml\" --tray"
         );
+    }
+
+    #[test]
+    fn old_entries_are_noticed() {
+        let new = "\"C:\\Apps\\RustAim.exe\" --tray";
+        assert!(!is_outdated(new, new));
+        // Versions up to 0.6 opened RustAim without the editor anyway.
+        assert!(is_outdated("\"C:\\Apps\\RustAim.exe\"", new));
+        assert!(is_outdated("\"C:\\Downloads\\rustaim.exe\"", new));
+        assert!(is_outdated("\"C:\\Downloads\\rustaim.exe\" --tray", new));
+        let other = "\"C:\\Apps\\RustAim.exe\" --config \"D:\\a.toml\"";
+        assert!(!is_outdated(other, new));
+        let with_config = "\"C:\\Apps\\RustAim.exe\" --config \"D:\\a.toml\" --tray";
+        assert!(is_outdated(other, with_config));
+        assert!(!is_outdated("something else", new));
     }
 
     #[test]

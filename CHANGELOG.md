@@ -6,6 +6,13 @@ The release workflow copies the part for a version into its GitHub release, so a
 
 ## [Unreleased]
 
+### Fixed
+
+- Scrolling down the editor's right side no longer changes the numbers it passes, such as the crosshair's position. The wheel changes a number after you click it, or anywhere with Ctrl held.
+- Delete alone no longer deletes the preset. Use Ctrl+Delete or the Delete button at the top.
+- The editor opens on a part that the preset shows, not on hidden lines.
+- Starting RustAim from the Start menu opens the editor. Start with Windows still starts it in the tray.
+
 ## [0.6.0] - 2026-12-21
 
 ### What's new
