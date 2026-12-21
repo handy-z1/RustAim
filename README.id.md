@@ -31,41 +31,26 @@
 
 <p>
   <a href="https://github.com/handy-z1/RustAim/releases/latest"><b>Unduh</b></a> ·
-  <a href="#why-rustaim">Kenapa RustAim</a> ·
+  <a href="#quick-start">Mulai cepat</a> ·
   <a href="#features">Fitur</a> ·
   <a href="#anti-cheat">Anti-cheat</a> ·
-  <a href="#questions">Tanya jawab</a> ·
+  <a href="#troubleshooting">Mengatasi masalah</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="#keyboard-shortcuts">Pintasan</a> ·
+  <a href="#config-file">Konfigurasi</a> ·
   <a href="CHANGELOG.md">Catatan perubahan</a>
 </p>
 
-<img src="docs/screenshots/editor.png" alt="Editor RustAim: preset bergambar di kiri, logo RustAim yang digambar dalam piksel di atas grid yang diperbesar di tengah, serta ukuran pena, warna, dan crosshair dalam ukuran asli di atas enam latar di kanan" width="100%">
+<img src="docs/screenshots/editor.png" alt="Editor RustAim, dengan preset di kiri, crosshair piksel di atas grid yang diperbesar di tengah, dan pratinjau dalam ukuran asli di kanan" width="100%">
 
 <sub>Menggambar crosshair piksel demi piksel. Kolom kanan menampilkannya dalam ukuran asli di atas enam latar.</sub>
 
 </div>
 
-<details>
-<summary><b>Daftar isi</b></summary>
-
-- [Kenapa RustAim](#why-rustaim)
-- [Dapatkan RustAim](#get-rustaim)
-- [Fitur](#features)
-- [Anti-cheat](#anti-cheat)
-- [Tanya jawab](#questions)
-- [Pintasan keyboard](#keyboard-shortcuts)
-- [File konfigurasi](#config-file)
-- [Performa](#performance)
-- [Build sendiri](#build-it-yourself)
-- [Ikut berkontribusi](#join-in)
-- [Lisensi](#license)
-
-</details>
-
 <a id="why-rustaim"></a>
 ## Kenapa RustAim
 
-<p align="center"><b>16 MB</b> memori saat main · <b>0,001%</b> dari satu core CPU · <b>satu exe 13 MB</b> · <b>51</b> crosshair siap pakai</p>
+<p align="center"><b>16 MB</b> memori saat main · <b>0,001%</b> dari satu core CPU · <b>satu exe 12,8 MB</b> · <b>51</b> crosshair siap pakai</p>
 
 <table>
 <tr>
@@ -87,11 +72,21 @@
 2. Jalankan. RustAim akan terpasang untuk akunmu saja, tanpa hak administrator, dan muncul di menu Start. Tidak perlu memasang runtime apa pun.
 3. Editor terbuka saat pertama kali dijalankan. Setelah itu, klik ikon di tray atau jalankan RustAim lagi.
 
+Untuk update, jalankan installer versi yang lebih baru. Installer akan menutup RustAim lebih dulu, dan preset kamu tetap aman.
+
 > [!NOTE]
-> Installer-nya belum ditandatangani secara digital (code-signed), jadi Windows SmartScreen mungkin memberi peringatan saat pertama kali. Klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan). Setiap rilis mencantumkan hash SHA-256 installer untuk memeriksa unduhanmu.
+> Installer-nya belum ditandatangani secara digital (code-signed), jadi Windows SmartScreen mungkin memberi peringatan saat pertama kali. Klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan). Untuk memeriksa unduhanmu lebih dulu, lihat [Mengatasi masalah](#troubleshooting).
 
 > [!IMPORTANT]
 > RustAim tidak pernah melakukan hook ke dalam game, jadi tidak bisa tampil di atas game yang berjalan dalam mode layar penuh *exclusive*. Pakai mode **borderless** atau **windowed fullscreen**.
+
+<a id="quick-start"></a>
+## Mulai cepat
+
+1. Klik ikon RustAim di area notifikasi taskbar untuk membuka editor. Ikonnya mungkin tersembunyi di balik panah **^**.
+2. Klik sebuah preset di daftar sebelah kiri, atau klik **+** untuk mulai dari salah satu dari 51 crosshair siap pakai atau menggambar sendiri. Crosshair di layarmu berubah selagi kamu mengedit, dan RustAim menyimpannya otomatis.
+3. Di pengaturan video game, ubah mode tampilan ke **Borderless** atau **Windowed fullscreen**.
+4. Jalankan game. Tekan **Ctrl+Alt+F9** untuk menampilkan atau menyembunyikan crosshair.
 
 <a id="features"></a>
 ## Fitur
@@ -104,30 +99,31 @@
 - **Bawa crosshair dari game:** tekan Ctrl+V di mana saja dalam editor untuk mengimpor kode crosshair Valorant atau CS2.
 - **Bagikan:** salin crosshair mana pun sebagai kode RustAim pendek yang bisa ditempel orang lain, atau simpan sebagai PNG transparan.
 - **Bawa ke game:** salin sebagai kode crosshair Valorant atau CS2. RustAim memberi tahu bagian yang tidak bisa ditampilkan game, misalnya lingkaran.
-- **Mulai dari 51 crosshair siap pakai**, termasuk logo RustAim, roda gigi Rust, dan seekor kepiting.
+- **Mulai dari crosshair siap pakai:** ada 51, termasuk logo RustAim, roda gigi Rust, dan seekor kepiting.
 
 **Editor yang terasa seperti program grafis**
 - Kanvas piksel dengan penggaris, grid, zoom, dan geser, daftar layer, serta properti layer yang dipilih.
-- Tarik handle di kanvas, atau pakai slider dan angka. Setiap perubahan langsung terlihat di crosshair yang asli.
+- Klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihnya atau ubah propertinya. Setiap perubahan langsung terlihat di crosshair yang asli.
+- Seret sebuah angka, atau klik lalu ketik atau scroll. Ctrl dan roda mouse bisa mengubah angka mana pun. Tahan Shift untuk langkah yang lebih besar, atau Alt sambil menyeret untuk langkah yang lebih kecil. Klik dua kali untuk kembali ke nilai default.
 - Crosshair dalam ukuran aslinya di atas enam latar, dari hitam sampai rumput dan langit.
 - Undo dan redo untuk semua yang kamu lakukan pada preset, serta posisi tengah yang pas sampai ke piksel dengan geser 1px.
 - Perbesar crosshair mana pun 2x, 3x, atau 4x, piksel demi piksel, supaya tampilannya tetap sama di monitor 1440p atau 4K.
 
 **Saat kamu main**
 - **Crosshair untuk tiap game:** pilih preset untuk sebuah game, dan RustAim akan berganti saat game itu muncul di depan. Crosshair juga bisa disembunyikan di tempat lain.
-- **Saat membidik**, sembunyikan crosshair, tampilkan hanya saat itu, atau ganti ke preset lain. Bisa dengan tombol kanan, tengah, atau samping mouse, ditahan atau ditekan sekali (mati secara default).
+- **Saat membidik:** sembunyikan crosshair, tampilkan hanya saat itu, atau ganti ke preset lain. Bisa dengan tombol kanan, tengah, atau samping mouse, ditahan atau ditekan sekali (mati secara default).
 - **Hilang di menu:** crosshair bisa sembunyi saat game menampilkan pointer mouse, misalnya di menu, peta, atau inventori (mati secara default).
-- Sampai 100 preset bergambar yang bisa kamu seret ke urutan mana pun, diganti lewat ikon tray atau hotkey global: berikutnya, sebelumnya, atau satu hotkey untuk tiap preset.
-- Jalan di monitor mana pun: monitor utama, monitor tertentu, atau monitor tempat jendela aktif berada.
-- Kembali sendiri: setelah sleep, saat monitor dicabut atau dipasang, dan saat game kembali menaruh dirinya di posisi paling atas.
-- Bisa ikut menyala bersama Windows (mati secara default).
+- **Sampai 100 preset:** masing-masing bergambar, bisa kamu seret ke urutan mana pun, dan diganti lewat ikon tray atau hotkey global: berikutnya, sebelumnya, atau satu hotkey untuk tiap preset.
+- **Monitor mana pun:** monitor utama, monitor tertentu, atau monitor tempat jendela aktif berada.
+- **Kembali sendiri:** setelah sleep, saat monitor dicabut atau dipasang, dan saat game kembali menaruh dirinya di posisi paling atas.
+- **Ikut menyala bersama Windows:** kalau kamu menyalakannya (mati secara default).
 
 <a id="anti-cheat"></a>
 ## Anti-cheat
 
 RustAim adalah program terpisah yang menggambar jendela transparan dan tembus klik di atas layarmu. RustAim tidak pernah menyentuh game itu sendiri.
 
-| RustAim tidak pernah | |
+| RustAim tidak pernah | Artinya |
 |---|---|
 | Menyuntikkan kode ke game | Tanpa DLL, tanpa hook ke DirectX atau Vulkan |
 | Membaca atau menulis memori game | Tidak pernah membuka proses game |
@@ -145,40 +141,49 @@ Yang dipakainya hanyalah fitur Windows biasa yang bisa dipakai aplikasi desktop 
 > [!WARNING]
 > Tidak ada aplikasi overlay yang bisa menjamin semua game mengizinkannya. Anti-cheat mencari program yang mengubah atau membaca game, dan RustAim tidak melakukan keduanya. Tapi setiap game, liga, dan turnamen punya aturan sendiri soal overlay crosshair. Cek aturannya sebelum kamu memakai RustAim di ranked, liga, atau turnamen.
 
-<a id="questions"></a>
-## Tanya jawab
+<a id="troubleshooting"></a>
+## Mengatasi masalah
 
 <details>
 <summary><b>Windows SmartScreen atau antivirus memberi peringatan soal RustAim. Apakah aman?</b></summary>
 
-RustAim belum ditandatangani secara digital, dan program baru yang belum banyak diunduh orang memang sering diberi peringatan. Di SmartScreen, klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan).
+RustAim belum ditandatangani secara digital, dan Windows sering memberi peringatan untuk program baru yang belum banyak diunduh orang. Di SmartScreen, klik **More info** (Info selengkapnya), lalu **Run anyway** (Tetap jalankan).
 
-Untuk memastikan file yang kamu punya memang hasil build GitHub, bandingkan hash installer dengan SHA-256 di bagian **Download** pada catatan rilis:
+Untuk memastikan file yang kamu punya memang hasil build GitHub, jalankan perintah ini di PowerShell, di folder tempat kamu mengunduhnya. Bandingkan hasilnya dengan SHA-256 di bagian **Download** pada catatan rilis:
 
 ```powershell
-Get-FileHash .\RustAim-setup-*.exe
+(Get-FileHash .\RustAim-setup-*.exe).Hash
 ```
 
-Mulai v0.6, setiap rilis juga mencatat bahwa GitHub membuatnya dari repositori ini, dan `gh attestation verify RustAim-setup-x.y.z.exe --repo handy-z1/RustAim` bisa memeriksanya. Kalau antivirus masih menandainya, tolong [buka issue](https://github.com/handy-z1/RustAim/issues/new/choose) dengan menyebut nama antivirusnya, supaya kami bisa melaporkannya sebagai false positive. Kamu juga bisa [build RustAim sendiri](#build-it-yourself).
+Kalau kamu punya [GitHub CLI](https://cli.github.com), kamu juga bisa memeriksa bahwa GitHub membuat installer itu dari repositori ini. Cara ini berlaku untuk rilis mulai v0.6. Pakai nama file unduhanmu:
+
+```powershell
+gh attestation verify .\RustAim-setup-x.y.z.exe --repo handy-z1/RustAim
+```
+
+Kalau antivirus masih menandainya, tolong [buka issue](https://github.com/handy-z1/RustAim/issues/new/choose) dengan menyebut nama antivirusnya, supaya kami bisa melaporkannya sebagai false positive. Kamu juga bisa [build RustAim sendiri](#build-it-yourself).
 
 </details>
 
 <details>
 <summary><b>Crosshair tidak muncul di game.</b></summary>
 
-- Atur game ke mode **borderless** atau **windowed fullscreen**. RustAim tidak pernah melakukan hook ke game, jadi tidak bisa tampil di atas layar penuh exclusive.
+- Atur game ke mode **borderless** atau **windowed fullscreen**. RustAim tidak bisa tampil di atas layar penuh exclusive ([alasannya](#get-rustaim)).
 - Tekan **Ctrl+Alt+F9**. Tombol ini menampilkan dan menyembunyikan crosshair, jadi mungkin kamu tidak sengaja menyembunyikannya.
 - Kalau **Only in these games** (hanya di game ini) menyala, game-nya harus ada di daftar Games di Settings.
-- Kalau kamu punya lebih dari satu monitor, cek monitor yang dipilih di halaman Settings.
+- Kalau kamu punya lebih dari satu monitor, atur **Monitor** di halaman Settings ke monitor tempat game berjalan.
 
 </details>
 
 <details>
 <summary><b>Crosshair tidak bereaksi saat aku membidik atau menembak di game.</b></summary>
 
-Kalau game berjalan sebagai administrator, Windows tidak meneruskan tombol mouse-nya ke program yang tidak berjalan sebagai administrator. Dalam hal ini, RustAim juga perlu dijalankan sebagai administrator. Lakukan itu hanya kalau memang perlu: program dengan hak administrator bisa menimbulkan kerusakan lebih besar kalau ada yang salah.
+Kalau game berjalan sebagai administrator, Windows tidak meneruskan tombol mouse-nya ke program yang tidak berjalan sebagai administrator. Dalam hal ini, RustAim juga perlu dijalankan sebagai administrator. Lakukan itu hanya kalau memang perlu: program dengan hak administrator bisa menimbulkan kerusakan lebih besar kalau ada yang salah. Caranya, klik kanan RustAim di menu Start lalu pilih **Run as administrator**.
 
 </details>
+
+<a id="faq"></a>
+## FAQ
 
 <details>
 <summary><b>Apakah game jadi lebih lambat?</b></summary>
@@ -197,7 +202,7 @@ Pilih crosshair-nya lalu tekan **Ctrl+C** di editor. Itu menyalin kode `RustAim:
 <details>
 <summary><b>Bagaimana cara uninstall RustAim?</b></summary>
 
-1. Buka **Settings > Apps > Installed apps** di Windows, cari RustAim, lalu pilih **Uninstall**. Ini akan menutup RustAim dan mematikan **Start with Windows** (ikut menyala bersama Windows) untukmu.
+1. Buka **Settings > Apps > Installed apps** di Windows (di Windows 10, **Apps & features**), cari RustAim, lalu pilih **Uninstall**. Ini akan menutup RustAim dan mematikan **Start with Windows** (ikut menyala bersama Windows) untukmu.
 2. Preset kamu tetap disimpan, siapa tahu kamu kembali. Untuk menghapusnya juga, hapus folder `%APPDATA%\RustAim`.
 
 </details>
@@ -205,17 +210,17 @@ Pilih crosshair-nya lalu tekan **Ctrl+C** di editor. Itu menyalin kode `RustAim:
 <a id="keyboard-shortcuts"></a>
 ## Pintasan keyboard
 
-Di editor, klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihnya atau ubah propertinya. Kamu juga bisa menyeret atau men-scroll sebuah angka, atau mengkliknya lalu mengetik. Tahan Shift untuk langkah yang lebih besar, atau Alt sambil menyeret untuk langkah yang lebih kecil. Klik dua kali untuk kembali ke nilai default.
+Pintasan editor berlaku saat editor ada di depan. Hotkey berlaku di mana saja, termasuk di dalam game, dan bisa kamu ubah di halaman Settings.
 
 <details>
 <summary><b>Semua pintasan</b></summary>
 
 | Di editor | |
 |---|---|
-| Roda mouse, + dan - | Zoom |
+| Roda mouse, + (atau =) dan - | Zoom |
 | Seret di tempat kosong, atau tombol tengah | Geser kanvas |
 | F, G | Paskan tampilan ke crosshair, tampilkan atau sembunyikan grid |
-| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+Z, Ctrl+Y atau Ctrl+Shift+Z | Undo, redo |
 | Ctrl+1 sampai Ctrl+9 | Pilih preset |
 | Ctrl+D, Ctrl+Del | Duplikat atau hapus preset |
 | Ctrl+C | Salin crosshair sebagai kode RustAim |
@@ -225,6 +230,8 @@ Di editor, klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihny
 | B, I | Isi area, ambil warna |
 | Tombol kanan mouse | Menghapus saat alat gambar dipilih |
 | Esc | Kembali ke mode pilih |
+| Atas, Bawah di sebuah angka | Ubah nilainya, per 10 dengan Shift |
+| Enter, Esc di sebuah angka | Simpan atau batalkan yang kamu ketik |
 
 | Hotkey default | |
 |---|---|
@@ -239,33 +246,63 @@ Di editor, klik sebuah layer di kanvas atau di daftar, lalu tarik handle putihny
 <details>
 <summary><b>Semua pengaturan di <code>config.toml</code></b></summary>
 
-Editor menyimpan ke `%APPDATA%\RustAim\config.toml`. Kamu juga bisa mengeditnya manual: begitu disimpan, crosshair langsung diperbarui, dan RustAim tetap menyimpan komentarmu. Pakai file lain dengan `rustaim --config <path>`, bisa juga saat RustAim sudah berjalan. Apa pun yang tidak kamu tulis memakai nilai default.
+Editor menyimpan ke `%APPDATA%\RustAim\config.toml`. Kamu juga bisa mengeditnya manual: begitu disimpan, crosshair langsung diperbarui, dan RustAim tetap menyimpan komentarmu. Apa pun yang tidak kamu tulis memakai nilai default:
 
-Kesalahan di file tidak akan menghilangkan preset kamu. RustAim memberi tahu apa yang salah, tetap berjalan dengan bagian yang bisa dibaca, dan menyimpan salinan seperti `config.toml.bak` sebelum menimpa file yang berisi kesalahan. Masalah juga ditulis ke `rustaim.log`, di sebelah file konfigurasi. File itu tetap ada di komputermu.
+```toml
+monitor = "primary"
+only_in_games = true
 
-| Pengaturan | Default | |
+[hotkeys]
+toggle = "Ctrl+Alt+F9"
+
+[[games]]
+exe = "cs2.exe"
+name = "Counter-Strike 2"
+preset = 0
+
+[[presets]]
+name = "Classic"
+color = "#00FF00"
+
+[presets.lines]
+length = 8
+thickness = 2
+gap = 4
+```
+
+Untuk memakai file konfigurasi lain, jalankan RustAim dengan `--config`. Setiap file konfigurasi berjalan sebagai RustAim tersendiri, jadi ini tetap bisa dipakai saat RustAim sudah berjalan dengan file yang biasa kamu pakai:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\RustAim\RustAim.exe" --config D:\crosshairs\event.toml
+```
+
+Kesalahan di file tidak akan menghilangkan preset kamu. RustAim memberi tahu apa yang salah, tetap berjalan dengan bagian yang bisa dibaca, dan menyimpan salinan seperti `config.toml.bak` sebelum menimpa file yang berisi kesalahan. Masalah juga ditulis ke `rustaim.log`, di sebelah file konfigurasi. File log itu tetap ada di komputermu.
+
+Nomor preset dihitung dari 0, jadi preset pertama adalah `0`, yaitu yang dipilih **Ctrl+1**. Nomor monitor dihitung dari 1, dari kiri ke kanan.
+
+| Pengaturan | Default | Keterangan |
 |---|---|---|
-| `active` | `0` | Preset yang sedang dipakai, dihitung dari 0 |
-| `monitor` | `"primary"` | `"primary"`, `"follow-foreground"`, atau angka, dihitung dari 1 dari kiri ke kanan |
+| `active` | `0` | Nomor preset yang sedang dipakai |
+| `monitor` | `"primary"` | `"primary"`, `"follow-foreground"`, atau nomor monitor |
 | `only_in_games` | `false` | Sembunyikan crosshair di luar `games` yang terdaftar |
 | `hide_with_pointer` | `false` | Sembunyikan crosshair saat pointer mouse tampil, misalnya di menu game |
 | `aiming.action` | `"nothing"` | Saat membidik: `"hide"`, `"show"` (hanya saat itu), atau `"switch"` ke `aiming.preset` |
 | `aiming.button`, `.toggle` | `"right"`, `false` | Juga `"middle"`, `"back"`, dan `"forward"`. `toggle` berarti tekan sekali, bukan ditahan |
-| `aiming.preset` | `"active"` | `"active"` atau angka, dihitung dari 0 |
-| `hotkeys.toggle`, `.next_preset`, `.prev_preset` | lihat di atas | Misalnya `"Ctrl+Alt+F9"`, atau `""` untuk tidak ada |
+| `aiming.preset` | `"active"` | `"active"` atau nomor preset |
+| `hotkeys.toggle`, `.next_preset`, `.prev_preset` | `"Ctrl+Alt+F9"`, `"Ctrl+Alt+Right"`, `"Ctrl+Alt+Left"` | Sebuah hotkey, atau `""` untuk tidak ada |
 
 Setiap entri `[[games]]` adalah satu game.
 
-| Pengaturan | Default | |
+| Pengaturan | Default | Keterangan |
 |---|---|---|
 | `exe` | tidak ada | Nama file, misalnya `"cs2.exe"` |
 | `name` | tidak ada | Nama yang ditampilkan di editor |
-| `preset` | `"active"` | `"active"` atau angka, dihitung dari 0 |
+| `preset` | `"active"` | `"active"` atau nomor preset |
 | `aiming` | `true` | Apakah `aiming` berlaku di game ini |
 
 Setiap entri `[[presets]]` adalah satu crosshair. Ukuran dalam piksel fisik dan warna ditulis `"#RRGGBB"` atau `"#RRGGBBAA"`.
 
-| Pengaturan | Default | |
+| Pengaturan | Default | Keterangan |
 |---|---|---|
 | `name` | `"Classic"` | |
 | `hotkey` | `""` | Hotkey untuk beralih ke preset ini, misalnya `"Ctrl+Alt+1"` |
@@ -308,7 +345,7 @@ RustAim adalah satu exe berukuran 12,8 MB. Crosshair-nya muncul sekitar 30 ms se
 <a id="build-it-yourself"></a>
 ## Build sendiri
 
-Di Windows 10 atau 11 (x64), pasang [Rust](https://rustup.rs) versi stabil terbaru beserta Visual Studio C++ Build Tools, lalu jalankan:
+Di Windows 10 atau 11 (x64), pasang [Rust](https://rustup.rs) versi stabil terbaru dan [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) dengan workload **Desktop development with C++**. Lalu jalankan:
 
 ```sh
 git clone https://github.com/handy-z1/RustAim

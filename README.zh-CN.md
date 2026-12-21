@@ -31,41 +31,26 @@
 
 <p>
   <a href="https://github.com/handy-z1/RustAim/releases/latest"><b>下载</b></a> ·
-  <a href="#why-rustaim">为什么选它</a> ·
+  <a href="#quick-start">快速上手</a> ·
   <a href="#features">功能</a> ·
   <a href="#anti-cheat">反作弊</a> ·
-  <a href="#questions">常见问题</a> ·
+  <a href="#troubleshooting">故障排除</a> ·
+  <a href="#faq">常见问题</a> ·
   <a href="#keyboard-shortcuts">快捷键</a> ·
+  <a href="#config-file">配置文件</a> ·
   <a href="CHANGELOG.md">更新日志</a>
 </p>
 
-<img src="docs/screenshots/editor.png" alt="RustAim 编辑器：左边是带缩略图的预设，中间是放大的网格，上面用像素画着 RustAim 的标志，右边是笔刷大小、颜色，以及准星在六种背景上的实际大小效果" width="100%">
+<img src="docs/screenshots/editor.png" alt="RustAim 编辑器：左边是预设，中间是放大网格上的像素准星，右边是实际大小的预览" width="100%">
 
 <sub>逐像素画一个准星。右边一栏是它在六种背景上的实际大小。</sub>
 
 </div>
 
-<details>
-<summary><b>目录</b></summary>
-
-- [为什么选 RustAim](#why-rustaim)
-- [下载安装](#get-rustaim)
-- [功能](#features)
-- [反作弊](#anti-cheat)
-- [常见问题](#questions)
-- [快捷键](#keyboard-shortcuts)
-- [配置文件](#config-file)
-- [性能](#performance)
-- [自己编译](#build-it-yourself)
-- [参与进来](#join-in)
-- [许可证](#license)
-
-</details>
-
 <a id="why-rustaim"></a>
 ## 为什么选 RustAim
 
-<p align="center">游戏时占 <b>16 MB</b> 内存 · 占用单个 CPU 核心的 <b>0.001%</b> · <b>一个 13 MB 的 exe</b> · <b>51</b> 个现成准星</p>
+<p align="center">游戏时占 <b>16 MB</b> 内存 · 占用单个 CPU 核心的 <b>0.001%</b> · <b>一个 12.8 MB 的 exe</b> · <b>51</b> 个现成准星</p>
 
 <table>
 <tr>
@@ -87,11 +72,21 @@
 2. 运行它。它只为你当前的用户安装，不需要管理员权限，并会加到开始菜单。也不用装任何运行库。
 3. 第一次运行会打开编辑器。之后点托盘图标，或者再运行一次 RustAim，就能打开它。
 
+要更新，运行新版本的安装程序即可。它会先关掉 RustAim，你的预设都会保留。
+
 > [!NOTE]
-> 安装程序还没有代码签名，所以第一次运行时 Windows SmartScreen 可能会弹出警告。点 **更多信息**（More info），再点 **仍要运行**（Run anyway）就行。每个发布版本都列出了安装程序的 SHA-256 哈希，可以用来校验下载的文件。
+> 安装程序还没有代码签名，所以第一次运行时 Windows SmartScreen 可能会弹出警告。点 **更多信息**（More info），再点 **仍要运行**（Run anyway）就行。想先校验下载的文件，请看[故障排除](#troubleshooting)。
 
 > [!IMPORTANT]
 > RustAim 从不挂钩（hook）游戏，所以在真正的*独占*全屏下它显示不出来。请把游戏设成**无边框**或**窗口化全屏**。
+
+<a id="quick-start"></a>
+## 快速上手
+
+1. 点任务栏通知区域里的 RustAim 图标，打开编辑器。图标可能藏在 **^** 箭头里。
+2. 在左边的列表里点一个预设，或者点 **+**，从 51 个现成准星里挑一个，或者自己画。你一边改，屏幕上的准星就一边变，RustAim 会自动保存。
+3. 在游戏的视频设置里，把显示模式设成**无边框**或**窗口化全屏**。
+4. 启动游戏。按 **Ctrl+Alt+F9** 显示或隐藏准星。
 
 <a id="features"></a>
 ## 功能
@@ -104,30 +99,31 @@
 - **带上你游戏里的准星**：在编辑器里任何地方按 Ctrl+V，就能导入 Valorant 或 CS2 的准星代码。
 - **分享**：把任意准星复制成一段简短的 RustAim 代码，别人粘贴就能用；也可以存成透明 PNG。
 - **放回游戏里**：复制成 Valorant 或 CS2 的准星代码。游戏显示不了的部分（比如圆），RustAim 会告诉你。
-- **从 51 个现成准星开始**，其中有 RustAim 的标志、Rust 的齿轮和一只螃蟹。
+- **从现成准星开始**：一共 51 个，其中有 RustAim 的标志、Rust 的齿轮和一只螃蟹。
 
 **用起来像绘图软件的编辑器**
 - 像素画布带标尺、网格、缩放和平移，还有图层列表和选中图层的属性面板。
-- 可以直接拖画布上的控制点，也可以用滑块和数字调。每次改动都会立刻显示在真实的准星上。
+- 在画布或列表上点一个图层，然后拖它的白色控制点，或者改它的属性。每次改动都会立刻显示在真实的准星上。
+- 数字可以直接拖动，或者点一下再输入或滚动。按住 Ctrl 滚动滚轮可以改任何数字。按住 Shift 步长更大，拖动时按住 Alt 步长更小。双击恢复默认值。
 - 准星会按实际大小显示在六种背景上，从纯黑到草地和天空都有。
 - 对预设的所有操作都能撤销和重做；居中精确到像素，可以 1px 微调。
 - 任何准星都能按像素放大 2 倍、3 倍或 4 倍，在 1440p 或 4K 显示器上也保持原样。
 
 **玩游戏时**
 - **每个游戏一个准星**：给某个游戏指定一个预设，切到这个游戏时 RustAim 会自动换上。也可以让准星在其他地方都隐藏。
-- **开镜瞄准时**可以隐藏准星、只在这时显示，或者换成另一个预设。支持右键、中键或侧键，按住或按一下切换都行（默认关闭）。
+- **开镜瞄准时**：可以隐藏准星、只在这时显示，或者换成另一个预设。支持右键、中键或侧键，按住或按一下切换都行（默认关闭）。
 - **菜单里自动消失**：游戏显示鼠标指针时（比如在菜单、地图或背包里），准星可以自动隐藏（默认关闭）。
-- 最多 100 个带缩略图的预设，可以拖动排序。用托盘图标或全局快捷键切换：下一个、上一个，或者给每个预设设一个快捷键。
-- 支持任意显示器：主显示器、指定的某一台，或者当前活动窗口所在的那台。
-- 会自己恢复：电脑睡眠醒来后、显示器插拔时、游戏又把自己置顶时，准星都会回来。
-- 可以开机自启（默认关闭）。
+- **最多 100 个预设**：每个都带缩略图，可以拖动排序。用托盘图标或全局快捷键切换：下一个、上一个，或者给每个预设设一个快捷键。
+- **任意显示器**：主显示器、指定的某一台，或者当前活动窗口所在的那台。
+- **会自己恢复**：电脑睡眠醒来后、显示器插拔时、游戏又把自己置顶时，准星都会回来。
+- **开机自启**：需要时再打开（默认关闭）。
 
 <a id="anti-cheat"></a>
 ## 反作弊
 
 RustAim 是一个独立程序，它在屏幕最上层画一个透明、鼠标可以点穿的窗口，从不动游戏本身。
 
-| RustAim 从不 | |
+| RustAim 从不 | 也就是说 |
 |---|---|
 | 向游戏注入代码 | 没有 DLL，也不挂钩 DirectX 或 Vulkan |
 | 读写游戏内存 | 它从不打开游戏进程 |
@@ -145,40 +141,49 @@ RustAim 是一个独立程序，它在屏幕最上层画一个透明、鼠标可
 > [!WARNING]
 > 没有哪个覆盖层软件能保证所有游戏都允许它。反作弊找的是修改或读取游戏的程序，RustAim 这两样都不做；但每个游戏、联赛和比赛对准星覆盖层都有自己的规定。在排位、联赛或比赛里用 RustAim 之前，请先查清楚。
 
-<a id="questions"></a>
-## 常见问题
+<a id="troubleshooting"></a>
+## 故障排除
 
 <details>
 <summary><b>Windows SmartScreen 或杀毒软件对 RustAim 报警。它安全吗？</b></summary>
 
-RustAim 还没有代码签名，而下载的人还不多的新程序都容易被警告。在 SmartScreen 里点 **更多信息**（More info），再点 **仍要运行**（Run anyway）。
+RustAim 还没有代码签名，而 Windows 容易对下载的人还不多的新程序发出警告。在 SmartScreen 里点 **更多信息**（More info），再点 **仍要运行**（Run anyway）。
 
-想确认你手上的文件就是 GitHub 构建出来的那个，可以把安装程序的哈希和发布说明里 **Download** 下的 SHA-256 对比：
+想确认你手上的文件就是 GitHub 构建出来的那个，在下载所在的文件夹里用 PowerShell 运行下面的命令，再把结果和发布说明里 **Download** 下的 SHA-256 对比：
 
 ```powershell
-Get-FileHash .\RustAim-setup-*.exe
+(Get-FileHash .\RustAim-setup-*.exe).Hash
 ```
 
-从 v0.6 开始，发布版本还会记录“由 GitHub 从本仓库构建”这一事实，可以用 `gh attestation verify RustAim-setup-x.y.z.exe --repo handy-z1/RustAim` 验证。如果杀毒软件还是报毒，请[开一个 issue](https://github.com/handy-z1/RustAim/issues/new/choose) 并写上杀毒软件的名字，我们好去报告误报。你也可以[自己编译 RustAim](#build-it-yourself)。
+如果你装了 [GitHub CLI](https://cli.github.com)，还可以验证安装程序确实是 GitHub 从本仓库构建的。这适用于 v0.6 及以后的版本。把文件名换成你下载的那个：
+
+```powershell
+gh attestation verify .\RustAim-setup-x.y.z.exe --repo handy-z1/RustAim
+```
+
+如果杀毒软件还是报毒，请[开一个 issue](https://github.com/handy-z1/RustAim/issues/new/choose) 并写上杀毒软件的名字，我们好去报告误报。你也可以[自己编译 RustAim](#build-it-yourself)。
 
 </details>
 
 <details>
 <summary><b>游戏里看不到准星。</b></summary>
 
-- 把游戏设成**无边框**或**窗口化全屏**。RustAim 从不挂钩游戏，所以在真正的独占全屏下显示不出来。
+- 把游戏设成**无边框**或**窗口化全屏**。RustAim 在真正的独占全屏下显示不出来（[原因](#get-rustaim)）。
 - 按一下 **Ctrl+Alt+F9**。这个键用来显示和隐藏准星，你可能不小心把它藏起来了。
 - 如果打开了 **Only in these games**（只在这些游戏里显示），那这个游戏必须在 Settings 里的 Games 列表中。
-- 如果你有多台显示器，去 Settings 页看看选的是哪一台。
+- 如果你有多台显示器，在 Settings 页把 **Monitor** 设成游戏所在的那台。
 
 </details>
 
 <details>
 <summary><b>在游戏里开镜或开枪时，准星没有反应。</b></summary>
 
-如果游戏以管理员身份运行，Windows 不会把它的鼠标按键传给没有管理员权限的程序。这时 RustAim 也得以管理员身份运行。只在确实需要时这么做：有管理员权限的程序一旦出问题，能造成的破坏也更大。
+如果游戏以管理员身份运行，Windows 不会把它的鼠标按键传给没有管理员权限的程序。这时 RustAim 也得以管理员身份运行。只在确实需要时这么做：有管理员权限的程序一旦出问题，能造成的破坏也更大。做法是：在开始菜单里右键点 RustAim，选择 **以管理员身份运行**。
 
 </details>
+
+<a id="faq"></a>
+## 常见问题
 
 <details>
 <summary><b>它会让游戏变卡吗？</b></summary>
@@ -197,7 +202,7 @@ Get-FileHash .\RustAim-setup-*.exe
 <details>
 <summary><b>怎么卸载？</b></summary>
 
-1. 打开 Windows 的 **设置 > 应用 > 已安装的应用**，找到 RustAim，选择 **卸载**。它会关掉 RustAim，并替你关掉 **Start with Windows**（开机自启）。
+1. 打开 Windows 的 **设置 > 应用 > 已安装的应用**（Windows 10 上是 **应用和功能**），找到 RustAim，选择 **卸载**。它会关掉 RustAim，并替你关掉 **Start with Windows**（开机自启）。
 2. 预设会保留，方便你以后再用。如果连预设也不要了，删掉 `%APPDATA%\RustAim` 文件夹。
 
 </details>
@@ -205,17 +210,17 @@ Get-FileHash .\RustAim-setup-*.exe
 <a id="keyboard-shortcuts"></a>
 ## 快捷键
 
-在编辑器里，在画布或列表上点一个图层，然后拖它的白色控制点，或者改它的属性。数字也可以直接拖动或滚动，或者点一下再输入。按住 Shift 步长更大，拖动时按住 Alt 步长更小。双击恢复默认值。
+编辑器快捷键在编辑器位于前台时有效。热键在任何地方都有效，包括游戏里，可以在 Settings 页修改。
 
 <details>
 <summary><b>全部快捷键</b></summary>
 
 | 编辑器中 | |
 |---|---|
-| 滚轮、+ 和 - | 缩放 |
+| 滚轮、+（或 =）和 - | 缩放 |
 | 拖动空白处，或按住中键拖动 | 移动画布 |
 | F、G | 缩放到刚好显示整个准星，显示或隐藏网格 |
-| Ctrl+Z、Ctrl+Y | 撤销、重做 |
+| Ctrl+Z、Ctrl+Y 或 Ctrl+Shift+Z | 撤销、重做 |
 | Ctrl+1 到 Ctrl+9 | 选择预设 |
 | Ctrl+D、Ctrl+Del | 复制或删除预设 |
 | Ctrl+C | 把准星复制成 RustAim 代码 |
@@ -225,6 +230,8 @@ Get-FileHash .\RustAim-setup-*.exe
 | B、I | 填充区域、取色 |
 | 鼠标右键 | 选中绘图工具时用来擦除 |
 | Esc | 回到选择工具 |
+| 在数字上按 ↑、↓ | 改变数值，按住 Shift 每次改 10 |
+| 在数字上按 Enter、Esc | 确认或取消刚输入的内容 |
 
 | 默认全局快捷键 | |
 |---|---|
@@ -239,33 +246,63 @@ Get-FileHash .\RustAim-setup-*.exe
 <details>
 <summary><b><code>config.toml</code> 里的所有设置</b></summary>
 
-编辑器会写入 `%APPDATA%\RustAim\config.toml`。你也可以手动改它：保存后准星立刻更新，而且 RustAim 会保留你写的注释。想用别的文件，就运行 `rustaim --config <路径>`，RustAim 已经在运行时也可以这样用。没写的设置都用默认值。
+编辑器会写入 `%APPDATA%\RustAim\config.toml`。你也可以手动改它：保存后准星立刻更新，而且 RustAim 会保留你写的注释。没写的设置都用默认值：
+
+```toml
+monitor = "primary"
+only_in_games = true
+
+[hotkeys]
+toggle = "Ctrl+Alt+F9"
+
+[[games]]
+exe = "cs2.exe"
+name = "Counter-Strike 2"
+preset = 0
+
+[[presets]]
+name = "Classic"
+color = "#00FF00"
+
+[presets.lines]
+length = 8
+thickness = 2
+gap = 4
+```
+
+想用别的配置文件，就带上 `--config` 启动 RustAim。每个配置文件都作为单独的 RustAim 运行，所以即使 RustAim 已经用你平时的文件在运行，也可以这样用：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\RustAim\RustAim.exe" --config D:\crosshairs\event.toml
+```
 
 文件写错了也不会丢预设。RustAim 会告诉你哪里有问题，能读的部分照常使用；在覆盖有错误的文件之前，它会先留一份备份，比如 `config.toml.bak`。问题也会写进配置文件旁边的 `rustaim.log`，这个日志只留在你电脑上。
 
-| 设置 | 默认值 | |
+预设编号从 0 开始数，所以第一个预设是 `0`，也就是 **Ctrl+1** 选中的那个。显示器编号从 1 开始，从左往右数。
+
+| 设置 | 默认值 | 说明 |
 |---|---|---|
-| `active` | `0` | 当前使用的预设，从 0 开始数 |
-| `monitor` | `"primary"` | `"primary"`、`"follow-foreground"`，或者一个数字（从左到右，从 1 开始数） |
+| `active` | `0` | 当前使用的预设编号 |
+| `monitor` | `"primary"` | `"primary"`、`"follow-foreground"`，或者显示器编号 |
 | `only_in_games` | `false` | 在 `games` 列出的游戏以外隐藏准星 |
 | `hide_with_pointer` | `false` | 鼠标指针显示时隐藏准星，比如在游戏菜单里 |
 | `aiming.action` | `"nothing"` | 开镜时：`"hide"`（隐藏）、`"show"`（只在这时显示）或 `"switch"`（换成 `aiming.preset`） |
 | `aiming.button`、`.toggle` | `"right"`、`false` | 还可以是 `"middle"`、`"back"` 和 `"forward"`。`toggle` 表示按一下切换，而不是按住 |
-| `aiming.preset` | `"active"` | `"active"` 或一个数字，从 0 开始数 |
-| `hotkeys.toggle`、`.next_preset`、`.prev_preset` | 见上文 | 比如 `"Ctrl+Alt+F9"`，写 `""` 表示不设 |
+| `aiming.preset` | `"active"` | `"active"` 或预设编号 |
+| `hotkeys.toggle`、`.next_preset`、`.prev_preset` | `"Ctrl+Alt+F9"`、`"Ctrl+Alt+Right"`、`"Ctrl+Alt+Left"` | 一个热键，写 `""` 表示不设 |
 
 每个 `[[games]]` 条目代表一个游戏。
 
-| 设置 | 默认值 | |
+| 设置 | 默认值 | 说明 |
 |---|---|---|
 | `exe` | 无 | 文件名，比如 `"cs2.exe"` |
 | `name` | 无 | 编辑器里显示的名字 |
-| `preset` | `"active"` | `"active"` 或一个数字，从 0 开始数 |
+| `preset` | `"active"` | `"active"` 或预设编号 |
 | `aiming` | `true` | 这个游戏里是否启用 `aiming` |
 
 每个 `[[presets]]` 条目代表一个准星。尺寸单位是物理像素，颜色写成 `"#RRGGBB"` 或 `"#RRGGBBAA"`。
 
-| 设置 | 默认值 | |
+| 设置 | 默认值 | 说明 |
 |---|---|---|
 | `name` | `"Classic"` | |
 | `hotkey` | `""` | 切换到这个预设的快捷键，比如 `"Ctrl+Alt+1"` |
@@ -308,7 +345,7 @@ RustAim 就是一个 12.8 MB 的 exe。启动后约 30 毫秒准星就会出现�
 <a id="build-it-yourself"></a>
 ## 自己编译
 
-在 Windows 10 或 11（x64）上，安装最新稳定版 [Rust](https://rustup.rs) 和 Visual Studio C++ 生成工具，然后运行：
+在 Windows 10 或 11（x64）上，安装最新稳定版 [Rust](https://rustup.rs)，以及带 **使用 C++ 的桌面开发**（Desktop development with C++）工作负载的 [Visual Studio 生成工具](https://visualstudio.microsoft.com/visual-cpp-build-tools/)，然后运行：
 
 ```sh
 git clone https://github.com/handy-z1/RustAim

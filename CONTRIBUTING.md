@@ -13,7 +13,7 @@ Thanks for helping. There are many ways to do it, and most need no code.
 
 ### Set up
 
-RustAim is built on Windows 10 or 11 (x64). Install the latest stable [Rust](https://rustup.rs) with the Visual Studio C++ Build Tools, then:
+RustAim is built on Windows 10 or 11 (x64). Install the latest stable [Rust](https://rustup.rs) and the [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the **Desktop development with C++** workload. Then run:
 
 ```sh
 git clone https://github.com/handy-z1/RustAim
