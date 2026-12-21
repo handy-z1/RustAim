@@ -1,6 +1,6 @@
 <div align="center">
 
-<p><a href="README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <b>ไทย</b></p>
+<p><a href="README.md">English</a> · <a href="README.id.md">Bahasa Indonesia</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-CN.md">简体中文</a> · <b>ไทย</b></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-on-dark.svg">
