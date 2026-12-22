@@ -5109,6 +5109,7 @@ dependencies = [
  "image",
  "miniz_oxide 0.9.1",
  "notify",
+ "png",
  "raw-window-handle",
  "rustaim-gamecodes",
  "serde",

@@ -29,6 +29,7 @@ use crate::{
     pointer, process, programs,
     rules::{self, Front},
     storage,
+    stream::Stream,
     tray::Tray,
     win32::{self, Signal},
 };
@@ -166,6 +167,7 @@ struct App {
     watched: mouse::Wanted,
     mouse: Option<mouse::Watcher>,
     pointer: Option<pointer::Watcher>,
+    stream: Option<Stream>,
     seen: Seen,
     /// Programs that aren't in exclusive fullscreen, although it looked like it.
     not_fullscreen: Vec<String>,
@@ -259,6 +261,7 @@ pub async fn run(
         watched: mouse::Wanted::default(),
         mouse: None,
         pointer: None,
+        stream: None,
         seen: Seen::default(),
         not_fullscreen: Vec::new(),
         fronts: 0,
@@ -276,6 +279,7 @@ pub async fn run(
     app.play.front = app.front();
     problems.extend(app.watch_mouse());
     problems.extend(app.watch_pointer());
+    problems.extend(app.start_stream());
     app.report(problems, cx);
     if unread {
         app.send_later(Event::ReloadConfig, READ_AGAIN, cx);
@@ -353,6 +357,7 @@ impl App {
     /// Brings the overlay up to date. If that fails, such as while all monitors are off, it is
     /// tried again later: the crosshair has to come back by itself.
     fn redraw(&mut self, cx: &mut AsyncApp) {
+        self.update_stream();
         let shown = self.play.crosshair(&self.config);
         let shown = shown.filter(|_| self.visible);
         let (crosshair, moving) = match &shown {
@@ -545,8 +550,48 @@ impl App {
         if let Some(problem) = self.watch_pointer() {
             self.report([problem], cx);
         }
+        if let Some(problem) = self.start_stream() {
+            self.report([problem], cx);
+        }
         self.play.front = self.front();
         self.redraw(cx);
+    }
+
+    /// Starts or ends the picture for OBS, as the config says.
+    fn start_stream(&mut self) -> Option<String> {
+        if self.config.stream_picture == self.stream.is_some() {
+            return None;
+        }
+        self.stream = None;
+        if !self.config.stream_picture {
+            return None;
+        }
+        match Stream::new() {
+            Ok(stream) => {
+                self.stream = Some(stream);
+                None
+            }
+            Err(error) => Some(format!("{error:#}")),
+        }
+    }
+
+    /// Brings the picture for OBS up to date. It keeps the crosshair while another program is
+    /// in front or the player aims, because a viewer would only see it flicker.
+    fn update_stream(&mut self) {
+        let Some(stream) = &mut self.stream else {
+            return;
+        };
+        let Ok(screen) = win32::screen(self.config.monitor) else {
+            return;
+        };
+        if !self.visible {
+            stream.show(None, &screen);
+            return;
+        }
+        let preset = |aiming| rules::preset(&self.config, &self.play.front, aiming);
+        if let Some(index) = preset(false).or_else(|| preset(true)) {
+            stream.show(self.config.presets.get(index), &screen);
+        }
     }
 
     /// Watches the buttons that the config needs now. Windows reports every movement too, so

@@ -24,6 +24,8 @@ gpui_platform = "=0.3.0"
 gpui-base = "=1.0.0"
 miniz_oxide = { version = "0.9", features = ["with-alloc"] }
 notify = "9"
+# What `image` reads PNG files with. It also writes them row by row.
+png = "0.18"
 raw-window-handle = "0.6"
 rustaim-gamecodes = { path = "crates/gamecodes" }
 serde = { version = "1", features = ["derive"] }

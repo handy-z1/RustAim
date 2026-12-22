@@ -99,6 +99,8 @@ pub struct Config {
     pub only_in_games: bool,
     /// Hides the crosshair while the mouse pointer shows, such as in a game's menus.
     pub hide_with_pointer: bool,
+    /// Keeps a picture of the crosshair up to date, for OBS.
+    pub stream_picture: bool,
     /// What versions up to 0.5 had instead of `aiming`. [`Config::sanitize`] moves it there.
     #[serde(skip_serializing)]
     pub hide_while_aiming: bool,
@@ -550,6 +552,7 @@ impl Default for Config {
             monitor: Monitor::default(),
             only_in_games: false,
             hide_with_pointer: false,
+            stream_picture: false,
             hide_while_aiming: false,
             aiming: Aiming::default(),
             hotkeys: Hotkeys::default(),

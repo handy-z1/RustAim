@@ -25,6 +25,7 @@ mod raster;
 mod rules;
 mod share;
 mod storage;
+mod stream;
 mod templates;
 mod topmost;
 mod tray;
@@ -67,6 +68,7 @@ fn run() -> Result<()> {
         None => default_config_path()?,
     };
     images::set_folder(&path);
+    stream::set_folder(&path);
     log::set_folder(&path);
     let instance = instance_name(&path);
     // Before handing over to a RustAim that is running: that may be the old copy. Not for

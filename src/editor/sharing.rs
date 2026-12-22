@@ -13,7 +13,12 @@ use image::{ImageFormat, Rgba, RgbaImage};
 use rustaim_gamecodes::Game;
 
 use super::{Editor, draw::wide_button, preview, widgets::hint};
-use crate::{config::Crosshair, export, raster::Bitmap, share};
+use crate::{
+    config::Crosshair,
+    export,
+    raster::{self, Bitmap},
+    share,
+};
 
 impl Editor {
     pub(super) fn sharing(&self, cx: &mut Context<Self>) -> Div {
@@ -156,9 +161,7 @@ fn picture(bitmap: &Bitmap) -> RgbaImage {
     let rows = bitmap.pixels.chunks(frame.width() as usize);
     for (y, row) in (frame.top + reach..).zip(rows) {
         for (x, pixel) in (frame.left + reach..).zip(row) {
-            let gpui::Rgba { r, g, b, a } = preview::straight(*pixel);
-            let color = [r, g, b, a].map(|channel| (channel * 255.0).round() as u8);
-            picture.put_pixel(x as u32, y as u32, Rgba(color));
+            picture.put_pixel(x as u32, y as u32, Rgba(raster::straight(*pixel)));
         }
     }
     picture

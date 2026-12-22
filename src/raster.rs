@@ -15,6 +15,15 @@ pub struct Bitmap {
     pub pixels: Vec<[u8; 4]>,
 }
 
+/// A pixel of a [`Bitmap`] as RGBA without the premultiplied alpha, the format of pictures.
+pub fn straight([b, g, r, a]: [u8; 4]) -> [u8; 4] {
+    let channel = |value: u8| {
+        let whole = u16::from(a).max(1);
+        ((u16::from(value) * 255 + whole / 2) / whole).min(255) as u8
+    };
+    [channel(r), channel(g), channel(b), a]
+}
+
 impl Bitmap {
     /// `crosshair` as it shows on the screen, in its [`Crosshair::scale`].
     pub fn of(crosshair: &Crosshair) -> Option<Self> {

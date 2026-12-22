@@ -38,6 +38,11 @@ fn decode(bytes: &[u8]) -> Option<String> {
 /// Replaces the file in one step: after a crash or power cut there is either the old text
 /// or the new one.
 pub fn write(path: &Path, text: &str) -> Result<()> {
+    replace(path, |file| file.write_all(text.as_bytes()))
+}
+
+/// Like [`write`], for a file of any kind. `fill` runs again if the first try fails.
+pub fn replace(path: &Path, mut fill: impl FnMut(&mut File) -> io::Result<()>) -> Result<()> {
     // Renaming over a link would replace the link instead of the file it stands for.
     let is_link = fs::symlink_metadata(path).is_ok_and(|data| data.is_symlink());
     let target = if is_link {
@@ -45,10 +50,12 @@ pub fn write(path: &Path, text: &str) -> Result<()> {
     } else {
         path.to_path_buf()
     };
-    let temporary = target.with_extension("toml.tmp");
+    let mut temporary = target.clone().into_os_string();
+    temporary.push(".tmp");
+    let temporary = PathBuf::from(temporary);
     let written = retry(|| {
         let mut file = File::create(&temporary)?;
-        file.write_all(text.as_bytes())?;
+        fill(&mut file)?;
         // Otherwise the new name can reach the disk before the text does.
         file.sync_all()
     });

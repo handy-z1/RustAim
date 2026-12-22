@@ -10,6 +10,7 @@ The release workflow copies the part for a version into its GitHub release, so a
 
 - **Fix old CS2 codes.** Since September 2026, CS2 refuses codes that start with `CSGO-`. Copy yours, press **Fix my old code** on the New preset page, and a code that CS2 takes is on your clipboard. Importing an old code offers it, too.
 - **Can't see the crosshair?** Settings now starts with what may hide it, such as a game in exclusive fullscreen, a hotkey that turned it off, or a program that isn't on your list of games, with a button that fixes it. The editor also tells you when a game looked like it was in exclusive fullscreen. RustAim asks Windows for that and never looks at the game.
+- **Crosshair for OBS.** OBS captures your game without RustAim, so viewers don't see your crosshair. Turn on Streaming in Settings, and RustAim keeps a transparent picture of it up to date for an Image source. It is as big as your monitor, with the crosshair in place.
 
 ## [0.6.1] - 2026-12-21
 

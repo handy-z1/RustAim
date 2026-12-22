@@ -1,6 +1,9 @@
 //! The Settings page: everything that isn't part of one crosshair.
 
-use gpui::{AnyElement, Context, Div, ElementId, SharedString, Stateful, div, prelude::*, px, rgb};
+use gpui::{
+    AnyElement, ClipboardItem, Context, Div, ElementId, SharedString, Stateful, div, prelude::*,
+    px, rgb,
+};
 
 use super::{
     Editor,
@@ -8,7 +11,7 @@ use super::{
     theme,
     widgets::{button, caption, segment, segments, switch},
 };
-use crate::{app::Event, config::PresetChoice, monitor::Monitor, win32};
+use crate::{app::Event, config::PresetChoice, monitor::Monitor, stream, win32};
 
 impl Editor {
     pub(super) fn settings_page(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -46,6 +49,7 @@ impl Editor {
                 "Active window follows the game you click into.",
                 self.monitors(cx),
             )),
+            self.streaming(cx),
             section("RustAim")
                 .child(setting(
                     "Start with Windows",
@@ -124,6 +128,39 @@ impl Editor {
              play. Works in most games; some draw a pointer of their own.",
             flip,
         ))
+    }
+
+    /// The picture that viewers of a stream see.
+    fn streaming(&self, cx: &mut Context<Self>) -> Div {
+        let on = self.config.stream_picture;
+        let flip = switch("stream-picture", on).on_click(cx.listener(|this, _, _, cx| {
+            this.config.stream_picture ^= true;
+            this.send(cx);
+        }));
+        let copy =
+            button("copy-stream-path", "Copy path").on_click(cx.listener(|this, _, _, cx| {
+                let path = stream::file().display().to_string();
+                cx.write_to_clipboard(ClipboardItem::new_string(path));
+                this.say(
+                    "Copied. In OBS, add an Image source and paste it as the file.",
+                    cx,
+                );
+            }));
+        section("Streaming")
+            .child(setting(
+                "Crosshair for OBS",
+                "OBS captures your game without RustAim. This keeps a picture of the crosshair \
+                 up to date for your viewers. They don't see it move.",
+                flip,
+            ))
+            .children(on.then(|| {
+                setting(
+                    "The picture",
+                    "Add it in OBS as an Image source over your game, and choose Transform, Fit \
+                     to screen. It is as big as your monitor and changes within two seconds.",
+                    copy,
+                )
+            }))
     }
 
     fn hotkey(&self, slot: HotkeySlot, cx: &mut Context<Self>) -> Stateful<Div> {
