@@ -24,8 +24,8 @@ use windows::{
         UI::{
             Accessibility::{HWINEVENTHOOK, SetWinEventHook},
             Shell::{
-                NIF_INFO, NIIF_WARNING, NIM_MODIFY, NOTIFYICONDATAW, Shell_NotifyIconW,
-                ShellExecuteW,
+                NIF_INFO, NIIF_WARNING, NIM_MODIFY, NOTIFYICONDATAW, QUNS_RUNNING_D3D_FULL_SCREEN,
+                SHQueryUserNotificationState, Shell_NotifyIconW, ShellExecuteW,
             },
             WindowsAndMessaging::{
                 ChangeWindowMessageFilterEx, CreateWindowExW, DefWindowProcW, EVENT_OBJECT_REORDER,
@@ -338,6 +338,13 @@ pub fn open_in_editor(path: &Path) -> Result<()> {
             .context("starting Notepad")?;
     }
     Ok(())
+}
+
+/// Whether Windows says that the program in front has the screen for itself. Windows keeps this
+/// itself, to know when to hold back notifications; no other program is looked at.
+pub fn is_exclusive_fullscreen() -> bool {
+    unsafe { SHQueryUserNotificationState() }
+        .is_ok_and(|state| state == QUNS_RUNNING_D3D_FULL_SCREEN)
 }
 
 /// Shows a warning notification from the tray icon `id` that belongs to `hwnd`.

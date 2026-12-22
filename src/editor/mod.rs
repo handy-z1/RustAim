@@ -8,6 +8,7 @@ mod frame;
 mod gallery;
 mod games;
 mod handles;
+mod help;
 mod history;
 mod inspector;
 mod layers;
@@ -49,6 +50,7 @@ use self::{
 use crate::{
     app::Event,
     config::{Color, Config, Crosshair, Figure, PartColor},
+    doctor::Seen,
     drawing::{Drawing, Place},
     import::{self, Imported},
     share, templates, win32,
@@ -139,6 +141,12 @@ impl EditorWindow {
             editor.visible = visible;
             cx.notify();
         });
+    }
+
+    /// Shows what the app noticed about other programs.
+    pub fn set_seen(&self, seen: &Seen, cx: &mut AsyncApp) {
+        self.view
+            .update(cx, |editor, cx| editor.set_seen(seen.clone(), cx));
     }
 
     /// Redraws after the monitors changed.
@@ -259,6 +267,8 @@ enum Offer {
     Undo,
     /// Copies a code that CS2 takes, made from one that it no longer does.
     NewCs2Code(String),
+    /// Shows what may hide the crosshair.
+    Help,
 }
 
 struct Status {
@@ -288,6 +298,7 @@ pub struct Editor {
     autostart: bool,
     /// Whether the crosshair is on the screen.
     visible: bool,
+    seen: Seen,
     events: UnboundedSender<Event>,
     page: Page,
     /// The one that the properties and handles belong to.
@@ -377,6 +388,7 @@ impl Editor {
             config,
             autostart,
             visible,
+            seen: Seen::default(),
             events,
             page: Page::Design,
             layer: Layer::Lines,
@@ -583,6 +595,10 @@ impl Editor {
         match offer {
             Offer::Undo => self.undo(window, cx),
             Offer::NewCs2Code(code) => self.copy_new_cs2_code(code.clone(), cx),
+            Offer::Help => {
+                self.status = None;
+                self.open_page(Page::Settings, window, cx);
+            }
         }
     }
 
@@ -1343,7 +1359,10 @@ mod tests {
     use gpui::{Modifiers, MouseButton, TestAppContext, VisualTestContext};
 
     use super::*;
-    use crate::config::{Game, MotionKind, PresetChoice};
+    use crate::{
+        config::{AimAction, Game, MotionKind, PresetChoice},
+        doctor,
+    };
 
     const CODE: &str = "0;P;c;5;h;0;0l;4;0o;2;0a;1;0f;0;1b;0";
 
@@ -1580,6 +1599,45 @@ mod tests {
         editor.read_with(cx, |editor, _| {
             assert!(status(editor).contains("Not imported: the code is damaged"));
         });
+    }
+
+    #[gpui::test]
+    fn what_hides_the_crosshair_can_be_fixed(cx: &mut TestAppContext) {
+        let (editor, cx) = open(cx);
+        editor.update_in(cx, |editor, window, cx| {
+            editor.config.only_in_games = true;
+            editor.config.hide_with_pointer = true;
+            editor.config.aiming.action = AimAction::Show;
+            editor.add_game("a.exe".into(), "A".into(), cx);
+            let seen = Seen {
+                program: Some("b.exe".into()),
+                fullscreen: Some("b.exe".into()),
+            };
+            editor.set_seen(seen.clone(), cx);
+            assert!(status(editor).starts_with("b.exe may be in exclusive fullscreen"));
+            editor.take_offer(&Offer::Help, window, cx);
+            assert_eq!((editor.page, status(editor)), (Page::Settings, ""));
+            // Told once.
+            editor.set_seen(seen, cx);
+            assert_eq!(status(editor), "");
+
+            let found =
+                |editor: &Editor| doctor::reasons(&editor.config, true, false, &editor.seen, &[]);
+            let reasons = found(editor);
+            assert_eq!(reasons.len(), 4);
+            for reason in reasons {
+                editor.fix(&reason, window, cx);
+            }
+            assert_eq!(found(editor), []);
+            assert_eq!(editor.config.games[1].name, "b");
+        });
+        // Every row can be drawn.
+        editor.update_in(cx, |editor, _, cx| {
+            editor.visible = false;
+            editor.config.monitor = crate::monitor::Monitor::FollowForeground;
+            cx.notify();
+        });
+        cx.run_until_parked();
     }
 
     #[gpui::test]

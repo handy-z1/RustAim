@@ -1,6 +1,6 @@
 //! The Settings page: everything that isn't part of one crosshair.
 
-use gpui::{AnyElement, Context, Div, ElementId, Stateful, div, prelude::*, px, rgb};
+use gpui::{AnyElement, Context, Div, ElementId, SharedString, Stateful, div, prelude::*, px, rgb};
 
 use super::{
     Editor,
@@ -34,24 +34,18 @@ impl Editor {
             setting(title, about, self.hotkey(slot, cx))
         });
         let sections = [
+            self.help(cx),
             section("Hotkeys")
                 .children(hotkeys)
                 .child(self.preset_hotkeys(cx)),
             self.pointer(cx),
             self.games(cx),
             self.aiming(cx),
-            section("On your screen")
-                .child(setting(
-                    "Monitor",
-                    "Active window follows the game you click into.",
-                    self.monitors(cx),
-                ))
-                .child(setting(
-                    "Can't see the crosshair in a game?",
-                    "Set the game to borderless or windowed fullscreen. RustAim can't draw over \
-                     exclusive fullscreen, because it never hooks into games.",
-                    div(),
-                )),
+            section("On your screen").child(setting(
+                "Monitor",
+                "Active window follows the game you click into.",
+                self.monitors(cx),
+            )),
             section("RustAim")
                 .child(setting(
                     "Start with Windows",
@@ -191,7 +185,11 @@ pub fn section(title: &'static str) -> Div {
 }
 
 /// One setting: what it is and does on the left, its control on the right.
-pub fn setting(title: &'static str, about: &'static str, control: impl IntoElement) -> Div {
+pub fn setting(
+    title: impl Into<SharedString>,
+    about: impl Into<SharedString>,
+    control: impl IntoElement,
+) -> Div {
     div()
         .flex()
         .items_center()
@@ -204,7 +202,7 @@ pub fn setting(title: &'static str, about: &'static str, control: impl IntoEleme
                 .flex()
                 .flex_col()
                 .gap(px(2.))
-                .child(title)
+                .child(title.into())
                 .child(caption(about)),
         )
         .child(div().flex_shrink_0().child(control))

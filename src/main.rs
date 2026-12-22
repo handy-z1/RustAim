@@ -5,6 +5,7 @@ mod autostart;
 mod config;
 mod crash;
 mod crosshair;
+mod doctor;
 mod drawing;
 mod editor;
 mod export;

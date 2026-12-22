@@ -59,6 +59,7 @@ impl Editor {
         div()
             .id("gallery")
             .flex_1()
+            .min_w_0()
             .h_full()
             .overflow_y_scroll()
             .bg(rgb(theme::PANEL))

@@ -18,6 +18,7 @@ use notify::{RecommendedWatcher, RecursiveMode, Watcher as _};
 use crate::{
     autostart,
     config::{self, AimAction, Config, Crosshair},
+    doctor::Seen,
     editor::EditorWindow,
     hotkeys::{self, Hotkeys},
     images, log,
@@ -45,6 +46,8 @@ const READ_AGAIN: Duration = Duration::from_secs(1);
 const LONGEST_WAIT: Duration = Duration::from_secs(60);
 /// The graphics driver may not be ready at once when the computer wakes up.
 const WAKE_UP_TIME: Duration = Duration::from_secs(3);
+/// A game may take a moment to take over the screen after it comes to the front.
+const FULLSCREEN_TIME: Duration = Duration::from_secs(3);
 const ABOUT: &str = concat!(
     "RustAim ",
     env!("CARGO_PKG_VERSION"),
@@ -78,6 +81,11 @@ pub enum Event {
     Press(Press, bool),
     /// The mouse pointer may have appeared or disappeared.
     PointerChanged,
+    /// Looks whether the program in front has the screen for itself, if none came to the front
+    /// since this many did.
+    CheckFullscreen(u64),
+    /// The player says that this isn't what hides the crosshair.
+    NotFullscreen,
     /// Draws the overlay again, whatever it shows.
     Redraw,
     ToggleAutostart,
@@ -158,6 +166,11 @@ struct App {
     watched: mouse::Wanted,
     mouse: Option<mouse::Watcher>,
     pointer: Option<pointer::Watcher>,
+    seen: Seen,
+    /// Programs that aren't in exclusive fullscreen, although it looked like it.
+    not_fullscreen: Vec<String>,
+    /// How often another program came to the front.
+    fronts: u64,
     editor: Option<EditorWindow>,
     hotkeys: Hotkeys,
     tray: Tray,
@@ -246,6 +259,9 @@ pub async fn run(
         watched: mouse::Wanted::default(),
         mouse: None,
         pointer: None,
+        seen: Seen::default(),
+        not_fullscreen: Vec::new(),
+        fronts: 0,
         editor: None,
         hotkeys,
         tray,
@@ -311,6 +327,8 @@ impl App {
                 Event::Signal(signal) => self.on_signal(signal, cx),
                 Event::Press(press, held) => self.on_press(press, held, cx),
                 Event::PointerChanged => self.check_pointer(cx),
+                Event::CheckFullscreen(front) => self.check_fullscreen(front, cx),
+                Event::NotFullscreen => self.not_fullscreen.extend(self.seen.fullscreen.take()),
                 Event::Redraw => {
                     self.redraw_pending = false;
                     self.overlay.forget();
@@ -422,6 +440,7 @@ impl App {
                 if let Some(editor) = &self.editor {
                     editor.refresh(cx);
                 }
+                self.check_fullscreen_later(cx);
             }
             Signal::ForegroundChanged => {
                 // Windows doesn't say when a button goes up over its own secure screens.
@@ -434,6 +453,10 @@ impl App {
                 if aimed || other || pointer || self.config.monitor == Monitor::FollowForeground {
                     self.redraw(cx);
                 }
+                if other {
+                    self.remember_front(cx);
+                }
+                self.check_fullscreen_later(cx);
             }
             Signal::Resumed => {
                 self.overlay.forget();
@@ -448,6 +471,52 @@ impl App {
             Signal::Close => {
                 let _ = self.events.unbounded_send(Event::Quit);
             }
+        }
+    }
+
+    /// Keeps the last program for when the player opens the editor to see what is wrong.
+    fn remember_front(&mut self, cx: &mut AsyncApp) {
+        if let Front::Program(exe) = &self.play.front
+            && programs::may_be_game(exe)
+            && self.seen.program.as_ref() != Some(exe)
+        {
+            self.seen.program = Some(exe.clone());
+            self.show_seen(cx);
+        }
+    }
+
+    fn check_fullscreen_later(&mut self, cx: &mut AsyncApp) {
+        self.fronts += 1;
+        self.send_later(Event::CheckFullscreen(self.fronts), FULLSCREEN_TIME, cx);
+    }
+
+    /// Remembers which game may be covering the crosshair, until it is in front without doing so.
+    fn check_fullscreen(&mut self, front: u64, cx: &mut AsyncApp) {
+        if front != self.fronts {
+            return;
+        }
+        let fullscreen = win32::is_exclusive_fullscreen();
+        // The name takes a walk through all processes, so only ask when it matters.
+        if !fullscreen && self.seen.fullscreen.is_none() {
+            return;
+        }
+        let Front::Program(exe) = programs::in_front() else {
+            return;
+        };
+        let before = self.seen.fullscreen.clone();
+        if !fullscreen {
+            self.seen.fullscreen.take_if(|seen| *seen == exe);
+        } else if programs::may_be_game(&exe) && !self.not_fullscreen.contains(&exe) {
+            self.seen.fullscreen = Some(exe);
+        }
+        if self.seen.fullscreen != before {
+            self.show_seen(cx);
+        }
+    }
+
+    fn show_seen(&self, cx: &mut AsyncApp) {
+        if let Some(editor) = &self.editor {
+            editor.set_seen(&self.seen, cx);
         }
     }
 
@@ -572,7 +641,10 @@ impl App {
             Err(error) => Err(error),
         };
         match opened {
-            Ok(editor) => self.editor = Some(editor),
+            Ok(editor) => {
+                self.editor = Some(editor);
+                self.show_seen(cx);
+            }
             Err(error) => {
                 self.editor_closed(cx).await;
                 return Err(error).context("opening the editor");

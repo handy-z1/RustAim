@@ -195,6 +195,7 @@ impl Editor {
             let label = match offer {
                 Offer::Undo => "Undo",
                 Offer::NewCs2Code(_) => "Copy new code",
+                Offer::Help => "What to do",
             };
             button("toast-offer", label)
                 .flex_shrink_0()

@@ -38,6 +38,11 @@ pub struct Program {
     pub title: String,
 }
 
+/// Whether a program could be a game, as far as its file name tells.
+pub fn may_be_game(exe: &str) -> bool {
+    !NOT_GAMES.contains(&exe.to_lowercase().as_str())
+}
+
 pub fn in_front() -> Front {
     let window = unsafe { GetForegroundWindow() };
     let Some(process) = process_of(window) else {
@@ -84,8 +89,7 @@ pub fn open() -> Vec<Program> {
     titles.remove(&std::process::id());
     let mut programs = Vec::<Program>::new();
     each_process(|id, exe| {
-        let known = NOT_GAMES.contains(&exe.to_lowercase().as_str())
-            || programs.iter().any(|program| program.exe == exe);
+        let known = !may_be_game(&exe) || programs.iter().any(|program| program.exe == exe);
         if !known && let Some(title) = titles.remove(&id) {
             programs.push(Program { exe, title });
         }
