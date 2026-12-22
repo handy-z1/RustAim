@@ -1,7 +1,9 @@
-//! Which crosshair to show: it depends on the program in front and on whether the player aims.
+//! Which crosshair to show, and where: it depends on the program in front and on whether the player aims.
 //! No Windows calls here.
 
-use crate::config::{AimAction, Config, Game};
+use std::borrow::Cow;
+
+use crate::config::{AimAction, Config, Crosshair, Game};
 
 /// The program whose window is in use.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -43,6 +45,36 @@ pub fn preset(config: &Config, front: &Front, aiming: bool) -> Option<usize> {
         (AimAction::Switch, true) => Some(config.aiming.preset.0.unwrap_or(preset)),
         _ => Some(preset),
     }
+}
+
+/// The crosshair to show, if any, at its place in the program in front.
+pub fn crosshair<'a>(
+    config: &'a Config,
+    front: &Front,
+    aiming: bool,
+) -> Option<Cow<'a, Crosshair>> {
+    let crosshair = config.presets.get(preset(config, front, aiming)?)?;
+    let game = game_in_front(config, front).map(|index| &config.games[index]);
+    Some(match game {
+        Some(game) => in_game(crosshair, game),
+        None => Cow::Borrowed(crosshair),
+    })
+}
+
+/// The crosshair as it is in `game`, whatever is in front.
+pub fn preview<'a>(config: &'a Config, game: &Game) -> Option<Cow<'a, Crosshair>> {
+    let index = game.preset.0.unwrap_or(config.active);
+    Some(in_game(config.presets.get(index)?, game))
+}
+
+fn in_game<'a>(crosshair: &'a Crosshair, game: &Game) -> Cow<'a, Crosshair> {
+    let mut crosshair = Cow::Borrowed(crosshair);
+    if (game.offset_x, game.offset_y) != (0, 0) {
+        let moved = crosshair.to_mut();
+        moved.offset_x += game.offset_x;
+        moved.offset_y += game.offset_y;
+    }
+    crosshair
 }
 
 /// Whether the crosshair hides because the mouse pointer shows, such as in a game's menu.
@@ -185,5 +217,26 @@ mod tests {
         assert!(presets_in_use(&config).eq([1, 2]));
         config.aiming.action = AimAction::Switch;
         assert!(presets_in_use(&config).eq([1, 2, 3]));
+    }
+
+    #[test]
+    fn games_move_the_crosshair() {
+        let mut config = config();
+        config.presets[2].offset_x = 5;
+        config.games[0].offset_x = 10;
+        config.games[0].offset_y = -20;
+        let place = |config: &Config, front: &Front, aiming| {
+            crosshair(config, front, aiming).map(|it| (it.offset_x, it.offset_y))
+        };
+        let cs2 = Front::Program("cs2.exe".into());
+        assert_eq!(place(&config, &cs2, false), Some((15, -20)));
+        assert_eq!(place(&config, &Front::Editor, false), Some((0, 0)));
+        assert_eq!(place(&config, &Front::Unknown, false), Some((0, 0)));
+        let shown = preview(&config, &config.games[0]).unwrap();
+        assert_eq!((shown.offset_x, shown.offset_y), (15, -20));
+        // The preset for aiming moves, too.
+        config.aiming.action = AimAction::Switch;
+        config.aiming.preset = PresetChoice(Some(0));
+        assert_eq!(place(&config, &cs2, true), Some((10, -20)));
     }
 }

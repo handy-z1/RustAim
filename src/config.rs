@@ -20,6 +20,8 @@ const HEADER: &str = "\
 
 /// The most that [`Crosshair::scale`] can enlarge a crosshair.
 pub const MAX_SCALE: i32 = 4;
+/// How far a crosshair can be from the middle of the screen.
+const MAX_OFFSET: i32 = 10_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Color {
@@ -154,6 +156,9 @@ pub struct Game {
     pub preset: PresetChoice,
     /// Whether `aiming` counts in this game.
     pub aiming: bool,
+    /// Moves the crosshair in this game, on top of the preset's own position.
+    pub offset_x: i32,
+    pub offset_y: i32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -390,6 +395,8 @@ impl Default for Game {
             name: String::new(),
             preset: PresetChoice::default(),
             aiming: true,
+            offset_x: 0,
+            offset_y: 0,
         }
     }
 }
@@ -677,6 +684,9 @@ impl Config {
             if let Some(at) = game.exe.rfind(['\\', '/']) {
                 game.exe.drain(..=at);
             }
+            for offset in [&mut game.offset_x, &mut game.offset_y] {
+                *offset = (*offset).clamp(-MAX_OFFSET, MAX_OFFSET);
+            }
         }
         for preset in &mut self.presets {
             preset.opacity = if preset.opacity.is_finite() {
@@ -685,7 +695,7 @@ impl Config {
                 1.0
             };
             for offset in [&mut preset.offset_x, &mut preset.offset_y] {
-                *offset = (*offset).clamp(-10_000, 10_000);
+                *offset = (*offset).clamp(-MAX_OFFSET, MAX_OFFSET);
             }
             for (value, max) in [
                 (&mut preset.lines.length, 1000),

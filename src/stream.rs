@@ -78,6 +78,11 @@ impl Stream {
         })
     }
 
+    /// Whether nothing was shown yet.
+    pub fn is_empty(&self) -> bool {
+        self.last.is_none()
+    }
+
     /// Shows `crosshair` on a screen like `screen`, or nothing.
     pub fn show(&mut self, crosshair: Option<&Crosshair>, screen: &Screen) {
         let size = (screen.width(), screen.height());

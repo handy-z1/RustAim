@@ -14,6 +14,7 @@ mod inspector;
 mod layers;
 mod panels;
 mod pictures;
+mod position;
 mod preview;
 mod settings;
 mod sharing;
@@ -45,6 +46,7 @@ use self::{
     handles::Handle,
     history::{History, Kind, Snapshot},
     layers::Layer,
+    position::Axis,
     preview::{Backdrop, Look},
 };
 use crate::{
@@ -226,6 +228,13 @@ enum Drag {
         remainder: f32,
     },
     Slider(Field),
+    /// The position in the game at this index.
+    Game {
+        index: usize,
+        axis: Axis,
+        last_x: Pixels,
+        remainder: f32,
+    },
     Handle {
         handle: Handle,
         from: Point<Pixels>,
@@ -605,7 +614,7 @@ impl Editor {
     fn open_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
         if self.page != page {
             self.page = page;
-            self.picker = None;
+            self.pick(None, cx);
             self.status = None;
             self.hovered = None;
             // What had the focus is gone.
@@ -1128,6 +1137,23 @@ impl Editor {
                 let field = *field;
                 if steps != 0.0 {
                     self.add_to_number(field, steps as i32, cx);
+                }
+            }
+            Some(Drag::Game {
+                index,
+                axis,
+                last_x,
+                remainder,
+            }) => {
+                let distance = f32::from(event.position.x - *last_x);
+                *last_x = event.position.x;
+                let modifiers = event.modifiers;
+                *remainder += distance / fields::pixels_per_step(modifiers.shift, modifiers.alt);
+                let steps = remainder.trunc();
+                *remainder -= steps;
+                let (index, axis) = (*index, *axis);
+                if steps != 0.0 {
+                    self.move_game(index, axis, steps as i32, cx);
                 }
             }
             Some(Drag::Slider(field)) => {
@@ -1658,6 +1684,36 @@ mod tests {
             editor.undo(window, cx);
             assert_eq!(editor.config.games, Vec::<Game>::new());
         });
+    }
+
+    #[gpui::test]
+    fn a_game_can_move_the_crosshair(cx: &mut TestAppContext) {
+        let (editor, cx) = open(cx);
+        editor.update_in(cx, |editor, window, cx| {
+            editor.open_page(Page::Settings, window, cx);
+            editor.add_game("a.exe".into(), "A".into(), cx);
+            editor.pick(Some(Picker::Position(0)), cx);
+        });
+        let place = |editor: &Entity<Editor>, cx: &mut VisualTestContext| {
+            editor.read_with(cx, |editor, _| {
+                let game = &editor.config.games[0];
+                (game.offset_x, game.offset_y)
+            })
+        };
+        editor.update(cx, |editor, cx| {
+            editor.move_game(0, Axis::X, 30, cx);
+            editor.move_game(0, Axis::X, 1, cx);
+            editor.history.seal();
+            editor.move_game(0, Axis::Y, -20_000, cx);
+        });
+        assert_eq!(place(&editor, cx), (31, -10_000));
+        cx.simulate_keystrokes("ctrl-z");
+        assert_eq!(place(&editor, cx), (31, 0));
+        cx.simulate_keystrokes("ctrl-z");
+        assert_eq!(place(&editor, cx), (0, 0));
+        // Gone with its game, while its panel is open.
+        cx.simulate_keystrokes("ctrl-z");
+        editor.read_with(cx, |editor, _| assert!(editor.config.games.is_empty()));
     }
 
     #[gpui::test]

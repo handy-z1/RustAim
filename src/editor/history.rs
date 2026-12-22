@@ -15,6 +15,8 @@ pub enum Kind {
     /// One stroke, or moving the drawing once.
     Drawing,
     Name,
+    /// Moving the crosshair in the game at this index.
+    GamePosition(usize),
     /// Never merged with the change before it.
     Step,
 }

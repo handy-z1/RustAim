@@ -74,6 +74,8 @@ pub enum Event {
     EditorClosed,
     /// The editor changed something.
     Edited(Box<Config>),
+    /// Shows the crosshair of the game at this index, while the editor moves it.
+    PreviewGame(Option<usize>),
     SaveConfig,
     ConfigFileChanged,
     ReloadConfig,
@@ -104,6 +106,8 @@ struct Play {
     /// Whether the mouse pointer shows, as far as it is watched.
     pointer: bool,
     spread: Spread,
+    /// The game whose crosshair shows while the editor is in front.
+    preview: Option<usize>,
     /// When moving crosshairs began to move.
     began: Instant,
 }
@@ -116,6 +120,7 @@ impl Play {
             aiming: false,
             pointer: false,
             spread: Spread::new(now),
+            preview: None,
             began: now,
         }
     }
@@ -125,18 +130,26 @@ impl Play {
         if rules::hidden_by_pointer(config, &self.front, self.pointer) {
             return None;
         }
-        let index = rules::preset(config, &self.front, self.aiming)?;
-        let crosshair = config.presets.get(index)?;
+        let crosshair = self.still(config, self.aiming)?;
         let now = Instant::now();
         let spreads = crosshair.spread.enabled && self.spread.is_moving(now);
         let held = crosshair.spread.enabled && self.spread.level(now) > 0.0;
-        let moving = motion::moves(crosshair) || spreads;
+        let moving = motion::moves(&crosshair) || spreads;
         if !moving && !held {
-            return Some((Cow::Borrowed(crosshair), false));
+            return Some((crosshair, false));
         }
         let time = now - self.began;
-        let moved = motion::at(crosshair, time, self.spread.level(now));
+        let moved = motion::at(&crosshair, time, self.spread.level(now));
         Some((Cow::Owned(moved), moving))
+    }
+
+    /// The crosshair before it moves.
+    fn still<'a>(&self, config: &'a Config, aiming: bool) -> Option<Cow<'a, Crosshair>> {
+        let previewed = self.preview.filter(|_| self.front == Front::Editor);
+        match previewed.and_then(|index| config.games.get(index)) {
+            Some(game) => rules::preview(config, game),
+            None => rules::crosshair(config, &self.front, aiming),
+        }
     }
 }
 
@@ -320,6 +333,10 @@ impl App {
                 Event::Edited(config) => {
                     self.apply(*config, cx);
                     self.save_later(cx);
+                }
+                Event::PreviewGame(game) => {
+                    self.play.preview = game;
+                    self.redraw(cx);
                 }
                 Event::SaveConfig => self.save(cx),
                 Event::ConfigFileChanged => {
@@ -588,9 +605,12 @@ impl App {
             stream.show(None, &screen);
             return;
         }
-        let preset = |aiming| rules::preset(&self.config, &self.play.front, aiming);
-        if let Some(index) = preset(false).or_else(|| preset(true)) {
-            stream.show(self.config.presets.get(index), &screen);
+        let still = |aiming| self.play.still(&self.config, aiming);
+        if let Some(crosshair) = still(false).or_else(|| still(true)) {
+            stream.show(Some(&crosshair), &screen);
+        } else if stream.is_empty() {
+            // Something to put in its place in OBS before the game starts.
+            stream.show(Some(self.config.active_crosshair()), &screen);
         }
     }
 
@@ -701,6 +721,7 @@ impl App {
     /// Goes back to headless, which frees the graphics device and stops GPUI's frame timer.
     async fn editor_closed(&mut self, cx: &mut AsyncApp) {
         self.editor = None;
+        self.play.preview = None;
         images::forget();
         // It may have been closed while recording a hotkey.
         self.resume_hotkeys(cx);

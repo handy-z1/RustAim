@@ -16,6 +16,7 @@ use super::{
     widgets::{button, caption, control, hint, icon, icon_button, segment, segments, switch},
 };
 use crate::{
+    app::Event,
     config::{AimAction, AimButton, Config, Game, PresetChoice},
     programs::{self, Program},
 };
@@ -26,6 +27,8 @@ pub enum Picker {
     /// Programs to add.
     Program(Vec<Program>),
     Preset(Slot),
+    /// Moving the crosshair in the game at this index.
+    Position(usize),
 }
 
 /// What a preset is chosen for.
@@ -45,13 +48,27 @@ impl Slot {
 }
 
 impl Editor {
+    /// Opens a list on the Settings page, or closes the open one. The crosshair on the screen
+    /// is the one of the game being moved.
+    pub(super) fn pick(&mut self, picker: Option<Picker>, cx: &mut Context<Self>) {
+        let moved = |picker: &Option<Picker>| match picker {
+            Some(Picker::Position(index)) => Some(*index),
+            _ => None,
+        };
+        let game = moved(&picker);
+        if game != moved(&self.picker) {
+            let _ = self.events.unbounded_send(Event::PreviewGame(game));
+        }
+        self.picker = picker;
+        cx.notify();
+    }
+
     pub(super) fn games(&self, cx: &mut Context<Self>) -> Div {
         let games = &self.config.games;
         let adding = matches!(self.picker, Some(Picker::Program(_)));
         let add = button("add-game", if adding { "Cancel" } else { "Add a game" }).on_click(
             cx.listener(move |this, _, _, cx| {
-                this.picker = (!adding).then(|| Picker::Program(programs::open()));
-                cx.notify();
+                this.pick((!adding).then(|| Picker::Program(programs::open())), cx);
             }),
         );
         let only = switch("only-in-games", self.config.only_in_games).on_click(cx.listener(
@@ -114,6 +131,7 @@ impl Editor {
                     .child(caption(game.exe.clone()).truncate()),
             )
             .children(aiming)
+            .child(self.position_button(index, cx))
             .child(self.choice(slot, game.preset, cx))
             .child(remove);
         div()
@@ -122,6 +140,7 @@ impl Editor {
             .gap(px(6.))
             .child(row)
             .children(self.presets_for(slot, game.preset, cx))
+            .children(self.position_panel(index, cx))
     }
 
     pub(super) fn aiming(&self, cx: &mut Context<Self>) -> Div {
@@ -205,8 +224,7 @@ impl Editor {
             .child(picture)
             .child(div().flex_1().min_w_0().truncate().child(name))
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.picker = (!open).then_some(Picker::Preset(slot));
-                cx.notify();
+                this.pick((!open).then_some(Picker::Preset(slot)), cx);
             }))
     }
 
@@ -235,7 +253,7 @@ impl Editor {
                 .child(picture)
                 .child(div().flex_1().min_w_0().truncate().child(name))
                 .on_click(cx.listener(move |this, _, _, cx| {
-                    this.picker = None;
+                    this.pick(None, cx);
                     this.edit_presets(Kind::Step, cx, |config| {
                         if let Some(preset) = slot.get(config) {
                             *preset = choice;
@@ -345,12 +363,11 @@ impl Editor {
                 ..Game::default()
             });
         });
-        self.picker = Some(Picker::Preset(slot));
-        cx.notify();
+        self.pick(Some(Picker::Preset(slot)), cx);
     }
 
     fn remove_game(&mut self, index: usize, cx: &mut Context<Self>) {
-        self.picker = None;
+        self.pick(None, cx);
         let game = &self.config.games[index];
         let name = if game.name.is_empty() {
             &game.exe
