@@ -385,7 +385,7 @@ impl App {
         let updated = self.overlay.update(crosshair, monitor, shown.is_some());
         self.overlay.animate(moving && updated.is_ok());
         // The window has its own copy of what it shows.
-        if self.editor.is_none() && !moving {
+        if self.editor.is_none() {
             images::forget();
         }
         let Err(error) = updated else {
@@ -408,9 +408,6 @@ impl App {
         match shown.filter(|_| self.visible) {
             Some((crosshair, moving)) if self.overlay.next(&crosshair).is_ok() => {
                 self.overlay.animate(moving);
-                if self.editor.is_none() && !moving {
-                    images::forget();
-                }
             }
             _ => self.redraw(cx),
         }

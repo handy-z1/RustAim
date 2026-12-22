@@ -372,6 +372,9 @@ pub struct Image {
     /// Shows it in shades of the crosshair's color.
     pub recolor: bool,
     pub remove_background: bool,
+    /// Which frame of a picture that moves shows now. Only `motion` changes it.
+    #[serde(skip)]
+    pub frame: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -535,6 +538,7 @@ impl Default for Image {
             recolor: false,
             rotation: 0,
             remove_background: false,
+            frame: 0,
         }
     }
 }

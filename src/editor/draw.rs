@@ -16,6 +16,7 @@ use crate::{
     config::{Color, Crosshair},
     crosshair::Shapes,
     drawing::{self, Drawing, Place, REACH},
+    motion,
     raster::Bitmap,
     templates,
 };
@@ -250,14 +251,23 @@ impl Editor {
     /// Replaces the layers with a drawing that looks the same.
     pub(super) fn turn_into_pixels(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let crosshair = self.config.active_crosshair();
-        let pixels = flat_pixels(crosshair);
+        let (times, speed) = motion::samples(crosshair);
+        let frames: Vec<_> = times
+            .into_iter()
+            .map(|time| {
+                let mut frame = crosshair.clone();
+                motion::play(&mut frame, time);
+                flat_pixels(&frame)
+            })
+            .collect();
         let inside = -REACH..REACH;
-        if pixels.is_empty() {
+        if frames.iter().all(Vec::is_empty) {
             self.say("There is nothing to convert yet.", cx);
             return;
         }
-        if !pixels
+        if !frames
             .iter()
+            .flatten()
             .all(|((x, y), _)| inside.contains(x) && inside.contains(y))
         {
             let most = 2 * REACH;
@@ -267,19 +277,24 @@ impl Editor {
             );
             return;
         }
-        let mut drawing = Drawing::default();
-        drawing.enabled = true;
-        for (place, color) in pixels {
-            drawing.set(place, Some(color));
-        }
+        let frames = frames.into_iter().map(|pixels| {
+            let mut drawing = Drawing::default();
+            for (place, color) in pixels {
+                drawing.set(place, Some(color));
+            }
+            drawing
+        });
+        let frames = frames.collect();
         let mut drawn = Crosshair {
             color: crosshair.color,
             opacity: crosshair.opacity,
             offset_x: crosshair.offset_x,
             offset_y: crosshair.offset_y,
-            drawing,
             ..templates::blank(&crosshair.name)
         };
+        drawn.drawing.enabled = true;
+        drawn.set_frames(frames);
+        drawn.animation.speed = speed;
         // The outline is part of the pixels now.
         drawn.outline.enabled = false;
         self.edit(Kind::Step, cx, |crosshair| *crosshair = drawn);

@@ -225,6 +225,49 @@ fn moves_and_stops() {
 }
 
 #[test]
+fn plays_the_frames_of_a_drawing() {
+    let app = App::start("plays", CONFIG);
+    let overlay = app.wait_for_overlay();
+    let path = app.folder.join("config.toml");
+    let frame = |width: usize| {
+        let row = "A".repeat(width);
+        let left = width / 2;
+        format!("enabled = true, left = -{left}, colors = [\"#00FF00FF\"], rows = [\"{row}\"]")
+    };
+    let (small, large) = (frame(4), frame(60));
+    let animation = format!(
+        "drawing = {{ {small} }}\nanimation = {{ speed = 10, frames = [{{ {large} }}] }}\n"
+    );
+    fs::write(&path, format!("{CONFIG}{animation}")).unwrap();
+    for _ in 0..3 {
+        wait_until("the second frame shows", || width(overlay) == 60);
+        wait_until("the first frame shows", || width(overlay) == 20);
+    }
+}
+
+#[test]
+fn keeps_a_picture_for_obs() {
+    let mut app = App::start("obs", &format!("stream_picture = true\n{CONFIG}"));
+    let overlay = app.wait_for_overlay();
+    let path = app.folder.join("crosshair-for-obs.png");
+    let visible_pixels = || {
+        let picture = image::open(&path).ok()?.into_rgba8();
+        Some(picture.pixels().filter(|pixel| pixel.0[3] > 0).count())
+    };
+    // Four lines of 6 by 2 pixels.
+    wait_until("the picture shows the crosshair", || {
+        visible_pixels() == Some(48)
+    });
+    let (width, height) = image::image_dimensions(&path).unwrap();
+    let (x, y) = screen_centre();
+    assert_eq!((width as i32 / 2, height as i32 / 2), (x, y));
+    // Viewers don't see a crosshair that is gone.
+    unsafe { PostMessageW(Some(overlay), WM_CLOSE, WPARAM(0), LPARAM(0)) }.unwrap();
+    wait_until("RustAim ends", || app.process.try_wait().unwrap().is_some());
+    assert_eq!(visible_pixels(), Some(0));
+}
+
+#[test]
 fn starts_with_a_broken_file_and_leaves_it_alone() {
     let broken = format!("monitor = \"upstairs\"\n{CONFIG}");
     let app = App::start("broken", &broken);

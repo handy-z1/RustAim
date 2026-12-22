@@ -5,7 +5,10 @@
 
 use std::time::{Duration, Instant};
 
-use crate::config::{self, Color, Crosshair, MotionKind};
+use crate::{
+    config::{self, Color, Crosshair, MAX_FRAMES, MotionKind},
+    images,
+};
 
 /// How long it takes until firing has spread the lines all the way, and until they are back.
 const APART: f32 = 0.35;
@@ -65,16 +68,42 @@ impl Spread {
 pub fn moves(crosshair: &Crosshair) -> bool {
     let config::Motion { kind, speed, .. } = crosshair.motion;
     let animated = crosshair.drawing.enabled && crosshair.frame_count() > 1;
-    animated || (kind != MotionKind::None && speed > 0)
+    animated
+        || (kind != MotionKind::None && speed > 0)
+        || images::shown_by(&crosshair.image).is_some_and(|picture| picture.moves())
 }
 
-/// Goes to the frame of the drawing that shows at `time`.
-fn play(crosshair: &mut Crosshair, time: Duration) {
+/// Goes to the frames of the drawing and the picture that show at `time`.
+pub fn play(crosshair: &mut Crosshair, time: Duration) {
+    if let Some(picture) = images::shown_by(&crosshair.image) {
+        crosshair.image.frame = picture.frame_at(time);
+    }
     let count = crosshair.frame_count();
     if count > 1 {
         let frame = time.as_secs_f64() * f64::from(crosshair.animation.speed);
         *crosshair = crosshair.at_frame((frame as u64 % count as u64) as usize);
     }
+}
+
+/// When to look at a crosshair to see all its frames, and how many a second that makes. More
+/// than a drawing can have are spread over the whole time.
+pub fn samples(crosshair: &Crosshair) -> (Vec<Duration>, i32) {
+    let speed = crosshair.animation.speed;
+    let drawing = crosshair.frame_count();
+    let picture = images::shown_by(&crosshair.image).filter(|picture| picture.moves());
+    let (count, length) = match picture {
+        Some(picture) => (picture.frame_count().min(MAX_FRAMES), picture.length()),
+        None if crosshair.drawing.enabled && drawing > 1 => (
+            drawing,
+            Duration::from_secs_f64(drawing as f64 / f64::from(speed)),
+        ),
+        None => return (vec![Duration::ZERO], speed),
+    };
+    let one = length.div_f64(count as f64);
+    // The middle of each frame.
+    let times = (0..count).map(|index| one.mul_f64(index as f64 + 0.5));
+    let speed = (1.0 / one.as_secs_f64()).round() as i32;
+    (times.collect(), speed.clamp(1, 60))
 }
 
 /// `crosshair` as it looks `time` after it began to move, spread by `spread` from 0 to 1.

@@ -249,27 +249,26 @@ impl Shapes {
 /// The picture in its size on the screen, centred on the aim point.
 fn picture(crosshair: &Crosshair) -> Option<Image> {
     let image = &crosshair.image;
-    if !image.enabled || image.size <= 0 {
-        return None;
-    }
-    let recolor =
-        image
-            .recolor
-            .then_some([crosshair.color.r, crosshair.color.g, crosshair.color.b]);
-    let shown = images::shown(
-        &image.file,
-        image.remove_background,
-        image.size,
-        image.rotation,
-        recolor,
-    )?;
+    let shown = images::shown_by(image)?;
     let (width, height) = (shown.width, shown.height);
     let (left, right) = centred(width);
     let (top, bottom) = centred(height);
-    let color = |[r, g, b, a]: [u8; 4]| fade(Color { r, g, b, a }, crosshair.opacity);
+    let Color { r, g, b, .. } = crosshair.color;
+    let color = |mut pixel: [u8; 4]| {
+        if image.recolor {
+            pixel = images::recolored(pixel, [r, g, b], shown.brightest);
+        }
+        let [r, g, b, a] = pixel;
+        fade(Color { r, g, b, a }, crosshair.opacity)
+    };
     Some(Image {
         bounds: Rect::new(left, top, right, bottom),
-        pixels: shown.pixels.iter().copied().map(color).collect(),
+        pixels: shown
+            .pixels(image.frame)
+            .iter()
+            .copied()
+            .map(color)
+            .collect(),
     })
 }
 

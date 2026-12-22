@@ -9,6 +9,7 @@ mod doctor;
 mod drawing;
 mod editor;
 mod export;
+mod film;
 mod hotkeys;
 mod images;
 mod import;

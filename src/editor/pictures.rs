@@ -127,7 +127,13 @@ impl Editor {
             });
         }
         self.select_layer(Layer::Image, window, cx);
-        self.say_undoable("Added the picture. Pull its corner to change the size.", cx);
+        let picture = images::shown_by(&self.config.active_crosshair().image);
+        let said = if picture.is_some_and(|picture| picture.moves()) {
+            "Added the picture. It plays on your screen. Pull its corner to change the size."
+        } else {
+            "Added the picture. Pull its corner to change the size."
+        };
+        self.say_undoable(said, cx);
     }
 
     /// The image layer's properties.

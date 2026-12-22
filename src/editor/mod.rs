@@ -1866,6 +1866,37 @@ mod tests {
     }
 
     #[gpui::test]
+    fn films_become_frames_of_a_drawing(cx: &mut TestAppContext) {
+        crate::images::tests::use_test_folder();
+        let (editor, cx) = open(cx);
+        let red = [255, 0, 0, 255];
+        let blue = [0, 0, 255, 255];
+        let film = crate::film::tests::gif((20, 20), &[(red, 100), (blue, 100)]);
+        let picture = gpui::Image::from_bytes(gpui::ImageFormat::Gif, film);
+        cx.write_to_clipboard(ClipboardItem::new_image(&picture));
+        cx.simulate_keystrokes("ctrl-v");
+        editor.update_in(cx, |editor, window, cx| {
+            assert!(status(editor).contains("It plays"), "{}", status(editor));
+            editor.edit(Kind::Step, cx, |crosshair| {
+                crosshair.outline.enabled = false;
+                crosshair.lines = crate::templates::blank("").lines;
+            });
+            assert!(crate::motion::moves(editor.config.active_crosshair()));
+            editor.turn_into_pixels(window, cx);
+            let crosshair = editor.config.active_crosshair();
+            assert_eq!(
+                (crosshair.frame_count(), crosshair.animation.speed),
+                (2, 10)
+            );
+            let colors = [0, 1].map(|frame| {
+                let Color { r, g, b, .. } = crosshair.frame(frame).get((3, 3)).unwrap();
+                [r, g, b]
+            });
+            assert_eq!(colors, [[255, 0, 0], [0, 0, 255]]);
+        });
+    }
+
+    #[gpui::test]
     fn a_layer_can_have_its_own_color(cx: &mut TestAppContext) {
         let (editor, cx) = open(cx);
         editor.update_in(cx, |editor, window, cx| {

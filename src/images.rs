@@ -7,8 +7,13 @@ use std::{
     io::{Cursor, Read as _},
     path::{Component, Path, PathBuf, Prefix},
     sync::{Arc, Mutex, OnceLock},
+    time::Duration,
 };
 
+use crate::{
+    config,
+    film::{self, Frame, Pixels, Reel},
+};
 use anyhow::{Context as _, Result, bail};
 use image::{
     DynamicImage, ImageDecoder as _, ImageFormat, ImageReader, Limits, imageops::FilterType,
@@ -16,13 +21,15 @@ use image::{
 
 /// Larger pictures are made smaller when they are added; a crosshair needs no more.
 const LARGEST: u32 = 512;
+/// The same for pictures that move, which take this much for every frame.
+const LARGEST_MOVING: i32 = 256;
 /// Anything larger than this is not meant to be a crosshair.
 const MOST: u32 = 12_000;
 const LARGEST_FILE: u64 = 64 * 1024 * 1024;
 /// The most memory decoding one picture may take.
 const LARGEST_DECODED: u64 = 256 * 1024 * 1024;
 /// How many pixels of pictures made ready to show are kept, all together.
-const SHOWN_PIXELS: usize = 1 << 20;
+const SHOWN_PIXELS: usize = film::MOST_PIXELS;
 /// How different a background pixel can be from the corner, for each channel.
 const TOLERANCE: u8 = 28;
 
@@ -37,30 +44,55 @@ static SHOWN: Mutex<Vec<(Look, Arc<Shown>)>> = Mutex::new(Vec::new());
 /// A file, and whether its background is taken away.
 type Source = (String, bool);
 
-/// How a picture is shown: its file, background, size, turn and color.
+/// How a picture is shown: its file, background, size and turn.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct Look {
     source: Source,
     size: i32,
     rotation: i32,
-    color: Option<[u8; 3]>,
 }
 
-/// A picture at its size on the screen, turned and colored.
-#[derive(Debug, PartialEq, Eq)]
+/// A picture at its size on the screen, and turned.
+#[derive(Debug, PartialEq)]
 pub struct Shown {
     pub width: i32,
     pub height: i32,
-    /// Red, green, blue and alpha, not premultiplied.
-    pub pixels: Vec<[u8; 4]>,
+    /// At least one.
+    frames: Vec<Frame<Pixels>>,
+    /// The brightness of its brightest pixel, for [`recolored`].
+    pub brightest: f32,
+}
+
+impl Shown {
+    pub fn moves(&self) -> bool {
+        self.frames.len() > 1
+    }
+
+    pub fn pixels(&self, frame: usize) -> &[[u8; 4]] {
+        &self.frames[frame.min(self.frames.len() - 1)].shown
+    }
+
+    pub fn frame_count(&self) -> usize {
+        self.frames.len()
+    }
+
+    /// The frame that shows after `time`.
+    pub fn frame_at(&self, time: Duration) -> usize {
+        film::at(&self.frames, time)
+    }
+
+    /// How long it takes until it starts over.
+    pub fn length(&self) -> Duration {
+        film::length(&self.frames)
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Picture {
     pub width: i32,
     pub height: i32,
-    /// Red, green, blue and alpha, not premultiplied.
-    pixels: Vec<[u8; 4]>,
+    /// At least one.
+    frames: Vec<Frame<Pixels>>,
 }
 
 /// Sets where pictures are kept: in `images`, next to the config file.
@@ -92,20 +124,23 @@ pub fn load(file: &str, without_background: bool) -> Option<Arc<Picture>> {
     picture
 }
 
-/// The picture `file` with its longer side `size`, turned clockwise by `rotation` degrees and
-/// in shades of `color`. `None` if the file is missing or not a picture.
-pub fn shown(
-    file: &str,
-    without_background: bool,
-    size: i32,
-    rotation: i32,
-    color: Option<[u8; 3]>,
-) -> Option<Arc<Shown>> {
+/// What the picture layer of a crosshair shows. `None` if it is hidden, or if the file is
+/// missing or not a picture.
+pub fn shown_by(image: &config::Image) -> Option<Arc<Shown>> {
+    if !image.enabled || image.size <= 0 {
+        return None;
+    }
+    let (size, rotation) = (image.size, image.rotation);
+    shown(&image.file, image.remove_background, size, rotation)
+}
+
+/// The picture `file` with its longer side `size`, turned clockwise by `rotation` degrees.
+/// `None` if the file is missing or not a picture.
+fn shown(file: &str, without_background: bool, size: i32, rotation: i32) -> Option<Arc<Shown>> {
     let look = Look {
         source: (file.to_string(), without_background),
         size,
         rotation,
-        color,
     };
     let known = SHOWN
         .lock()
@@ -118,28 +153,47 @@ pub fn shown(
     }
     let picture = load(file, without_background)?;
     let fitted = picture.fitted(size);
-    let mut pixels = picture.scaled(fitted.0, fitted.1);
-    if rotation != 0 {
-        pixels = turned(&pixels, fitted, rotation);
-    }
     let (width, height) = turned_size(fitted, rotation);
-    if let Some(color) = color {
-        recolor(&mut pixels, color);
+    // Large films lose frames here, so that they don't take more and more memory.
+    let mut reel = Reel::new((width, height));
+    for frame in &picture.frames {
+        reel.push(frame.time, || {
+            let pixels = scaled(&frame.shown, (picture.width, picture.height), fitted);
+            if rotation == 0 {
+                pixels
+            } else {
+                turned(&pixels, fitted, rotation)
+            }
+        });
     }
+    let frames = reel.into_frames();
+    let visible = frames.iter().flat_map(|frame| &frame.shown);
+    let brightest = visible
+        .filter(|pixel| pixel[3] > 0)
+        .map(|pixel| brightness(*pixel))
+        .fold(0.0, f32::max);
     let shown = Arc::new(Shown {
         width,
         height,
-        pixels,
+        frames,
+        brightest,
     });
     let mut kept = SHOWN.lock().ok()?;
     // The newest one is always kept, then as many earlier ones as fit.
-    let mut room = SHOWN_PIXELS.saturating_sub(shown.pixels.len());
+    let pixels = |it: &Shown| {
+        it.frames
+            .iter()
+            .map(|frame| frame.shown.len())
+            .sum::<usize>()
+    };
+    let mut room = SHOWN_PIXELS.saturating_sub(pixels(&shown));
     let mut newest_first = std::mem::take(&mut *kept);
     newest_first.reverse();
     newest_first.retain(|(_, it)| {
-        let fits = it.pixels.len() <= room;
+        let needed = pixels(it);
+        let fits = needed <= room;
         if fits {
-            room -= it.pixels.len();
+            room -= needed;
         }
         fits
     });
@@ -192,12 +246,16 @@ pub fn add_file(path: &Path) -> Result<String> {
 pub fn add(bytes: &[u8], name: &str) -> Result<String> {
     let folder = FOLDER.get().context("no folder for pictures")?;
     let mut picture = decode(bytes)?;
-    if picture.width().max(picture.height()) > LARGEST {
-        picture = picture.resize(LARGEST, LARGEST, FilterType::Triangle);
-    }
-    let mut png = Cursor::new(Vec::new());
-    picture.to_rgba8().write_to(&mut png, ImageFormat::Png)?;
-    let png = png.into_inner();
+    let png = if let Some(film) = moving(bytes) {
+        film::write(&film.frames, (film.width, film.height))?
+    } else {
+        if picture.width().max(picture.height()) > LARGEST {
+            picture = picture.resize(LARGEST, LARGEST, FilterType::Triangle);
+        }
+        let mut png = Cursor::new(Vec::new());
+        picture.to_rgba8().write_to(&mut png, ImageFormat::Png)?;
+        png.into_inner()
+    };
     let mut hasher = DefaultHasher::new();
     png.hash(&mut hasher);
     let plain = |letter: &char| letter.is_alphanumeric() || matches!(letter, '-' | '_' | ' ');
@@ -246,8 +304,25 @@ fn decode(bytes: &[u8]) -> Result<DynamicImage> {
     Ok(picture)
 }
 
+/// The picture with all its frames, if it moves.
+fn moving(bytes: &[u8]) -> Option<Picture> {
+    let kept = |whole: (i32, i32)| match whole {
+        (width, height) if width.max(height) > LARGEST_MOVING => fitted(whole, LARGEST_MOVING),
+        _ => whole,
+    };
+    let (frames, (width, height)) = film::read(bytes, LARGEST_DECODED, kept, scaled)?;
+    Some(Picture {
+        width,
+        height,
+        frames,
+    })
+}
+
 impl Picture {
     fn decode(bytes: &[u8]) -> Result<Self> {
+        if let Some(moving) = moving(bytes) {
+            return Ok(moving);
+        }
         let mut picture = decode(bytes)?;
         // Pictures added through RustAim already are this small, but a config can name any
         // file. A crosshair needs no more.
@@ -261,77 +336,85 @@ impl Picture {
         Ok(Self {
             width: picture.width() as i32,
             height: picture.height() as i32,
-            pixels: picture.pixels().map(|pixel| pixel.0).collect(),
+            frames: vec![Frame {
+                shown: picture.pixels().map(|pixel| pixel.0).collect(),
+                time: 0,
+            }],
         })
     }
 
     /// Its size on the screen when the longer side is `size`.
     pub fn fitted(&self, size: i32) -> (i32, i32) {
-        let longer = self.width.max(self.height).max(1) as f32;
-        let side = |side: i32| ((side as f32 * size as f32 / longer).round() as i32).max(1);
-        (side(self.width), side(self.height))
-    }
-
-    /// The pixels at another size: sharp when enlarged, averaged when made smaller.
-    pub fn scaled(&self, width: i32, height: i32) -> Vec<[u8; 4]> {
-        let columns: Vec<_> = (0..width).map(|x| span(x, width, self.width)).collect();
-        let mut pixels = Vec::with_capacity((width * height) as usize);
-        for y in 0..height {
-            let rows = span(y, height, self.height);
-            for columns in &columns {
-                pixels.push(self.average(columns.clone(), rows.clone()));
-            }
-        }
-        pixels
-    }
-
-    fn average(&self, columns: std::ops::Range<i32>, rows: std::ops::Range<i32>) -> [u8; 4] {
-        mix(rows.flat_map(|y| {
-            let row = y * self.width;
-            columns
-                .clone()
-                .map(move |x| self.pixels[(row + x) as usize])
-        }))
+        fitted((self.width, self.height), size)
     }
 
     /// Makes everything transparent that looks like the top left corner and is connected
     /// to the edge.
     fn remove_background(&mut self) {
-        let corner = self.pixels[0];
-        let close = |pixel: [u8; 4]| {
-            let channels = pixel.iter().zip(corner);
-            pixel[3] == 0
-                || channels
-                    .into_iter()
-                    .all(|(a, b)| a.abs_diff(b) <= TOLERANCE)
-        };
-        let (width, height) = (self.width, self.height);
-        let across = (0..width).flat_map(|x| [(x, 0), (x, height - 1)]);
-        let down = (0..height).flat_map(|y| [(0, y), (width - 1, y)]);
-        let mut seen = vec![false; self.pixels.len()];
-        let mut next = Vec::new();
-        // Each pixel is looked at once, so the list never holds more than all of them.
-        let mut visit = |(x, y): (i32, i32), next: &mut Vec<(i32, i32)>| {
-            if x < 0 || y < 0 || x >= width || y >= height {
-                return;
-            }
-            let index = (y * width + x) as usize;
-            if !std::mem::replace(&mut seen[index], true) {
-                next.push((x, y));
-            }
-        };
-        for place in across.chain(down) {
-            visit(place, &mut next);
+        let size = (self.width, self.height);
+        for frame in &mut self.frames {
+            remove_background(&mut frame.shown, size);
         }
-        while let Some((x, y)) = next.pop() {
-            let index = (y * width + x) as usize;
-            if !close(self.pixels[index]) {
-                continue;
-            }
-            self.pixels[index] = [0; 4];
-            for place in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                visit(place, &mut next);
-            }
+    }
+}
+
+/// `size` with its longer side `longer`.
+fn fitted((width, height): (i32, i32), longer: i32) -> (i32, i32) {
+    let whole = width.max(height).max(1) as f32;
+    let side = |side: i32| ((side as f32 * longer as f32 / whole).round() as i32).max(1);
+    (side(width), side(height))
+}
+
+/// The pixels of a picture as big as `from` at another size: sharp when enlarged, averaged when made smaller.
+fn scaled(pixels: &[[u8; 4]], from: (i32, i32), (width, height): (i32, i32)) -> Pixels {
+    let columns: Vec<_> = (0..width).map(|x| span(x, width, from.0)).collect();
+    let mut scaled = Vec::with_capacity((width * height) as usize);
+    for y in 0..height {
+        let rows = span(y, height, from.1);
+        for columns in &columns {
+            scaled.push(mix(rows.clone().flat_map(|y| {
+                let row = y * from.0;
+                columns.clone().map(move |x| pixels[(row + x) as usize])
+            })));
+        }
+    }
+    scaled
+}
+
+fn remove_background(pixels: &mut [[u8; 4]], (width, height): (i32, i32)) {
+    let corner = pixels[0];
+    let close = |pixel: [u8; 4]| {
+        let channels = pixel.iter().zip(corner);
+        pixel[3] == 0
+            || channels
+                .into_iter()
+                .all(|(a, b)| a.abs_diff(b) <= TOLERANCE)
+    };
+    let across = (0..width).flat_map(|x| [(x, 0), (x, height - 1)]);
+    let down = (0..height).flat_map(|y| [(0, y), (width - 1, y)]);
+    let mut seen = vec![false; pixels.len()];
+    let mut next = Vec::new();
+    // Each pixel is looked at once, so the list never holds more than all of them.
+    let mut visit = |(x, y): (i32, i32), next: &mut Vec<(i32, i32)>| {
+        if x < 0 || y < 0 || x >= width || y >= height {
+            return;
+        }
+        let index = (y * width + x) as usize;
+        if !std::mem::replace(&mut seen[index], true) {
+            next.push((x, y));
+        }
+    };
+    for place in across.chain(down) {
+        visit(place, &mut next);
+    }
+    while let Some((x, y)) = next.pop() {
+        let index = (y * width + x) as usize;
+        if !close(pixels[index]) {
+            continue;
+        }
+        pixels[index] = [0; 4];
+        for place in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            visit(place, &mut next);
         }
     }
 }
@@ -343,24 +426,21 @@ fn span(index: i32, to: i32, from: i32) -> std::ops::Range<i32> {
     start..edge(index + 1).max(start + 1)
 }
 
-/// Pixels in shades of one color, the brightest one being `color` itself.
-pub fn recolor(pixels: &mut [[u8; 4]], color: [u8; 3]) {
-    let brightness = |[r, g, b, _]: [u8; 4]| {
-        (u32::from(r) * 3 + u32::from(g) * 6 + u32::from(b)) as f32 / 2550.0
+/// From 0 to 1.
+fn brightness([r, g, b, _]: [u8; 4]) -> f32 {
+    (u32::from(r) * 3 + u32::from(g) * 6 + u32::from(b)) as f32 / 2550.0
+}
+
+/// The pixel in a shade of `color`. The brightest one of its picture is `color` itself.
+pub fn recolored(pixel: [u8; 4], color: [u8; 3], brightest: f32) -> [u8; 4] {
+    // A black picture has no shades to keep.
+    let shade = if brightest < 0.1 {
+        1.0
+    } else {
+        brightness(pixel) / brightest
     };
-    let visible = pixels.iter().filter(|pixel| pixel[3] > 0);
-    let brightest = visible.copied().map(brightness).fold(0.0, f32::max);
-    for pixel in pixels {
-        // A black picture has no shades to keep.
-        let shade = if brightest < 0.1 {
-            1.0
-        } else {
-            brightness(*pixel) / brightest
-        };
-        for (channel, value) in pixel.iter_mut().zip(color) {
-            *channel = (f32::from(value) * shade).round() as u8;
-        }
-    }
+    let [r, g, b] = color.map(|value| (f32::from(value) * shade).round() as u8);
+    [r, g, b, pixel[3]]
 }
 
 /// The average of some pixels.
@@ -452,7 +532,10 @@ pub mod tests {
         Picture {
             width,
             height: pixels.len() as i32 / width,
-            pixels: pixels.into(),
+            frames: vec![Frame {
+                shown: pixels.into(),
+                time: 0,
+            }],
         }
     }
 
@@ -493,14 +576,14 @@ pub mod tests {
         let loaded = load(&file, false).unwrap();
         assert_eq!((loaded.width, loaded.height), (512, 256));
 
-        let shown = shown(&file, false, 40, 90, None).unwrap();
+        let shown = shown(&file, false, 40, 90).unwrap();
         assert_eq!((shown.width, shown.height), (20, 40));
-        assert!(shown.pixels.iter().all(|pixel| *pixel == RED));
+        assert!(shown.pixels(0).iter().all(|pixel| *pixel == RED) && !shown.moves());
         // Moving or aiming doesn't read the file again.
         fs::remove_file(&path).unwrap();
         forget();
-        assert_eq!(super::shown(&file, false, 40, 90, None), Some(shown));
-        assert_eq!(super::shown(&file, false, 41, 90, None), None);
+        assert_eq!(super::shown(&file, false, 40, 90), Some(shown));
+        assert_eq!(super::shown(&file, false, 41, 90), None);
     }
 
     #[test]
@@ -527,11 +610,11 @@ pub mod tests {
 
     #[test]
     fn scaling() {
-        let dots = picture(2, &[WHITE, [0; 4], [0; 4], WHITE]);
-        let large = dots.scaled(4, 4);
+        let dots = [WHITE, [0; 4], [0; 4], WHITE];
+        let large = scaled(&dots, (2, 2), (4, 4));
         assert_eq!(large[..4], [WHITE, WHITE, [0; 4], [0; 4]]);
         // Half covered, but still white.
-        assert_eq!(dots.scaled(1, 1), [[255, 255, 255, 128]]);
+        assert_eq!(scaled(&dots, (2, 2), (1, 1)), [[255, 255, 255, 128]]);
     }
 
     #[test]
@@ -572,18 +655,38 @@ pub mod tests {
         }
         let mut ring = picture(5, &pixels);
         ring.remove_background();
-        assert_eq!(ring.pixels[0], [0; 4]);
-        assert_eq!(ring.pixels[6], RED);
-        assert_eq!(ring.pixels[12], WHITE);
+        let pixels = &ring.frames[0].shown;
+        assert_eq!(pixels[0], [0; 4]);
+        assert_eq!(pixels[6], RED);
+        assert_eq!(pixels[12], WHITE);
     }
 
     #[test]
     fn recoloring_keeps_shades() {
-        let mut pixels = [WHITE, [0, 0, 0, 255]];
-        recolor(&mut pixels, [0, 200, 0]);
-        assert_eq!(pixels, [[0, 200, 0, 255], [0, 0, 0, 255]]);
-        let mut black = [[0, 0, 0, 90]];
-        recolor(&mut black, [0, 200, 0]);
-        assert_eq!(black, [[0, 200, 0, 90]]);
+        let green = |pixel, brightest| recolored(pixel, [0, 200, 0], brightest);
+        assert_eq!(green(WHITE, 1.0), [0, 200, 0, 255]);
+        assert_eq!(green([0, 0, 0, 255], 1.0), [0, 0, 0, 255]);
+        // Black pictures have no shades.
+        assert_eq!(green([0, 0, 0, 90], 0.0), [0, 200, 0, 90]);
+    }
+
+    #[test]
+    fn films_play_from_memory() {
+        use_test_folder();
+        let blue = [0, 0, 255, 255];
+        let film = film::tests::gif((600, 300), &[(RED, 40), (blue, 60), (RED, 40)]);
+        let file = add(&film, "film").unwrap();
+        assert_eq!(add(&film, "film").unwrap(), file);
+        let loaded = load(&file, false).unwrap();
+        assert_eq!((loaded.width, loaded.height), (256, 128));
+        let playing = shown(&file, false, 50, 0).unwrap();
+        assert_eq!((playing.width, playing.height), (50, 25));
+        assert!(playing.moves() && playing.frame_count() == 3);
+        assert_eq!(playing.length(), Duration::from_millis(140));
+        let color = |ms| playing.pixels(playing.frame_at(Duration::from_millis(ms)))[0];
+        assert_eq!([color(0), color(45), color(110)], [RED, blue, RED]);
+        // A huge one keeps its time, but not every frame.
+        let huge = shown(&file, false, 1000, 0).unwrap();
+        assert!(huge.frame_count() < 9 && huge.length() == playing.length());
     }
 }
