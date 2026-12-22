@@ -53,8 +53,6 @@ https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
 
 <img src="docs/screenshots/drawing.gif" alt="RustAim でクロスヘアを 1 ピクセルずつ描く様子。左右上下の対称描画と縁取り付きで、隅に実際のクロスヘアを拡大表示" width="420">
 
-https://github.com/user-attachments/assets/dd77419a-6062-4ed4-803a-9100ca329440
-
 </div>
 
 <a id="why-rustaim"></a>

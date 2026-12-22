@@ -53,8 +53,6 @@ https://github.com/user-attachments/assets/36619864-6da1-434f-a55a-c218b66e3fdd
 
 <img src="docs/screenshots/drawing.gif" alt="Crosshair digambar piksel demi piksel di RustAim, dengan pencerminan dan garis tepi, serta crosshair aslinya diperbesar di sudut" width="420">
 
-https://github.com/user-attachments/assets/dd77419a-6062-4ed4-803a-9100ca329440
-
 </div>
 
 <a id="why-rustaim"></a>
