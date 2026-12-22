@@ -5,6 +5,7 @@ mod color;
 mod draw;
 mod fields;
 mod frame;
+mod frames;
 mod gallery;
 mod games;
 mod handles;
@@ -313,6 +314,8 @@ pub struct Editor {
     /// The one that the properties and handles belong to.
     layer: Layer,
     pen: Pen,
+    /// The frame of the drawing that is edited; [`Editor::frame`] says which there is.
+    frame: usize,
     history: History,
     /// Holds the keyboard focus when no control does.
     focus: FocusHandle,
@@ -402,6 +405,7 @@ impl Editor {
             page: Page::Design,
             layer: Layer::Lines,
             pen: Pen::new(Crosshair::default().color),
+            frame: 0,
             history: History::default(),
             focus,
             numbers,
@@ -632,7 +636,7 @@ impl Editor {
             // Its properties come first.
             self.inspector_list.set_offset(Point::default());
             // An empty drawing has nothing to select.
-            let empty = self.config.active_crosshair().drawing.is_empty();
+            let empty = self.drawing().is_empty();
             self.pen.tool = if layer == Layer::Drawing && empty {
                 Tool::Pencil
             } else {
@@ -652,6 +656,7 @@ impl Editor {
             self.layer = used.unwrap_or(self.layer);
         }
         self.pen.tool = Tool::Select;
+        self.frame = 0;
         // The pen goes on in the drawing's own color, not in a green it may not have.
         if let Some(color) = most_used(crosshair.drawing.pixels().map(|(_, color)| color)) {
             self.pen.color = color;
@@ -989,6 +994,8 @@ impl Editor {
                     cx.notify();
                 }
                 "f" => self.fit(cx),
+                "," => self.step_frame(-1, cx),
+                "." => self.step_frame(1, cx),
                 "=" | "+" => self.change_zoom(1, None, window, cx),
                 "-" => self.change_zoom(-1, None, window, cx),
                 "escape" => self.set_tool(Tool::Select, window, cx),
@@ -1226,12 +1233,18 @@ impl Editor {
 
     /// Draws the presets that changed since the last call.
     fn update_looks(&mut self, window: &mut Window) {
+        let shown = self.shown_crosshair();
         let presets = &self.config.presets;
         let mut unused = Vec::new();
         if self.looks.len() > presets.len() {
             unused.extend(self.looks.drain(presets.len()..));
         }
         for (index, preset) in presets.iter().enumerate() {
+            let preset = if index == self.config.active {
+                &shown
+            } else {
+                preset
+            };
             let old = self.looks.get_mut(index);
             if old.as_ref().is_some_and(|(drawn, _)| drawn == preset) {
                 continue;
@@ -1586,6 +1599,7 @@ mod tests {
                 crosshair.image.file = "some.png".into();
                 crosshair.motion.kind = MotionKind::Pulse;
                 crosshair.spread.enabled = true;
+                crosshair.animation.frames = vec![Drawing::default()];
             });
         });
         let mut reached = Vec::new();
@@ -1785,6 +1799,40 @@ mod tests {
         assert_eq!(drawn_pixels(&editor, cx), 7);
         cx.simulate_keystrokes("ctrl-z");
         editor.read_with(cx, |editor, _| assert_eq!(editor.config, Config::default()));
+    }
+
+    #[gpui::test]
+    fn every_frame_is_drawn_by_itself(cx: &mut TestAppContext) {
+        let (editor, cx) = open(cx);
+        let counts = |editor: &Entity<Editor>, cx: &mut VisualTestContext| {
+            editor.read_with(cx, |editor, _| {
+                let frames = editor.config.active_crosshair().frames();
+                let counts = frames.iter().map(|frame| frame.pixels().count());
+                (editor.frame(), counts.collect::<Vec<_>>())
+            })
+        };
+        cx.simulate_keystrokes("p");
+        draw_line(&editor, (2, 3), (8, 3), cx);
+        editor.update(cx, |editor, cx| editor.add_frame(cx));
+        draw_line(&editor, (2, 5), (4, 5), cx);
+        assert_eq!(counts(&editor, cx), (1, vec![7, 10]));
+        cx.simulate_keystrokes(",");
+        draw_line(&editor, (0, 0), (0, 0), cx);
+        assert_eq!(counts(&editor, cx), (0, vec![8, 10]));
+        // Round and round.
+        cx.simulate_keystrokes(", .");
+        assert_eq!(counts(&editor, cx).0, 0);
+        editor.read_with(cx, |editor, _| {
+            let look = &editor.looks[editor.config.active].0;
+            assert_eq!(look.drawing.pixels().count(), 8);
+        });
+        editor.update(cx, |editor, cx| {
+            editor.delete_frame(cx);
+            assert!(!crate::motion::moves(editor.config.active_crosshair()));
+        });
+        assert_eq!(counts(&editor, cx), (0, vec![10]));
+        cx.simulate_keystrokes("ctrl-z ctrl-z ctrl-z ctrl-z");
+        assert_eq!(counts(&editor, cx), (0, vec![7]));
     }
 
     #[gpui::test]

@@ -9,8 +9,9 @@ use miniz_oxide::{deflate::compress_to_vec, inflate::decompress_to_vec_with_limi
 use crate::config::{Config, Crosshair, Image};
 
 const PREFIX: &str = "RustAim:";
-/// The most text a code may hold. A drawing that fills its whole area needs about 80 kB.
-const LARGEST: usize = 512 * 1024;
+/// The most text a code may hold. A drawing that fills its whole area needs about 80 kB, and an
+/// animation that much for every frame.
+const LARGEST: usize = 1024 * 1024;
 
 /// The code of `crosshair`. A picture isn't part of it.
 pub fn encode(crosshair: &Crosshair) -> Result<String> {
@@ -23,7 +24,11 @@ pub fn encode(crosshair: &Crosshair) -> Result<String> {
     let mut preset = toml::Table::try_from(&crosshair)?;
     // What is as usual needs no mention.
     remove_same(&mut preset, &toml::Table::try_from(Crosshair::default())?);
-    let packed = compress_to_vec(toml::to_string(&preset)?.as_bytes(), 9);
+    let text = toml::to_string(&preset)?;
+    if text.len() > LARGEST {
+        bail!("the drawing has too many colors and frames for a code");
+    }
+    let packed = compress_to_vec(text.as_bytes(), 9);
     Ok(format!("{PREFIX}{}", URL_SAFE_NO_PAD.encode(packed)))
 }
 

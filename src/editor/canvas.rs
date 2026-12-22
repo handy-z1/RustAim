@@ -17,13 +17,18 @@ use super::{
     scroll_direction, theme,
     widgets::{bubble, control, hint, icon, icon_button},
 };
-use crate::{drawing::Place, raster::Bitmap};
+use crate::{
+    drawing::{Drawing, Place},
+    raster::Bitmap,
+};
 
 /// How close to a handle the pointer has to be to take it.
 const REACH: f32 = 12.0;
 const RULER: f32 = 24.0;
 /// The zoom from which single pixels are worth showing.
 const PIXEL_ZOOM: f32 = 6.0;
+/// The most pixels a frame can have to be shown behind the next one. Each is painted alone.
+const MOST_SHADOW: usize = 4000;
 
 /// Where crosshair pixels are in the window. `aim` is in physical pixels.
 #[derive(Clone, Copy)]
@@ -307,7 +312,7 @@ impl Editor {
         canvas_bounds: Bounds<Pixels>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let crosshair = self.config.active_crosshair();
+        let crosshair = &self.shown_crosshair();
         let look = self.looks[self.config.active].1.clone();
         let drawing = self.pen.tool != Tool::Select;
         let empty = look.is_none() && !drawing;
@@ -319,6 +324,14 @@ impl Editor {
             .filter(|_| !drawing)
             .filter_map(|handle| Some((handle.position(crosshair)?, hot == Some(*handle))))
             .collect();
+        // A shadow of the frame before shows how far things move.
+        let before = self
+            .frame()
+            .checked_sub(1)
+            .filter(|_| self.layer == Layer::Drawing)
+            .map(|index| self.config.active_crosshair().frame(index).clone())
+            .filter(|before| before.pixels().count() <= MOST_SHADOW);
+        let current = self.drawing().clone();
         // The pixels that a click would color, or the one under the pointer.
         let stroking = matches!(self.drag, Some(Drag::Stroke { .. }));
         let pixel = self.pointer.filter(|_| self.drag.is_none() || stroking);
@@ -331,6 +344,14 @@ impl Editor {
             |_, _, _| (),
             move |bounds, _, window, _| {
                 window.paint_quad(fill(bounds, rgb(backdrop.color())));
+                for ((x, y), color) in before.iter().flat_map(Drawing::pixels) {
+                    if current.get((x, y)).is_none() {
+                        let (left, top) = (x as f32, y as f32);
+                        let area = view.area((left, top, left + 1.0, top + 1.0));
+                        let [r, g, b] = [color.r, color.g, color.b].map(u32::from);
+                        window.paint_quad(fill(area, rgba(r << 24 | g << 16 | b << 8 | 0x40)));
+                    }
+                }
                 preview::paint(look.as_ref(), view.aim, view.zoom, bounds, window);
                 if grid {
                     paint_grid(view, backdrop.is_light(), bounds, window);
@@ -424,12 +445,12 @@ impl Editor {
                     }
                     let view = this.view(window);
                     let reach = 3.0 * view.scale / view.zoom;
-                    match Layer::at(view.place(last), reach, this.config.active_crosshair()) {
+                    match Layer::at(view.place(last), reach, &this.shown_crosshair()) {
                         Some(Layer::Drawing) if this.layer == Layer::Drawing => {
                             this.history.seal();
                             this.drag = Some(Drag::Move {
                                 from: pixel,
-                                start: this.config.active_crosshair().drawing.clone(),
+                                start: this.drawing().clone(),
                             });
                         }
                         Some(layer) => this.select_layer(layer, window, cx),

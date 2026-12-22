@@ -28,13 +28,14 @@ pub enum Field {
     OffsetX,
     OffsetY,
     Scale,
+    FrameSpeed,
     MotionSpeed,
     MotionReach,
     SpreadReach,
 }
 
 impl Field {
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 25] = [
         Self::Length,
         Self::Thickness,
         Self::Gap,
@@ -56,6 +57,7 @@ impl Field {
         Self::OffsetX,
         Self::OffsetY,
         Self::Scale,
+        Self::FrameSpeed,
         Self::MotionSpeed,
         Self::MotionReach,
         Self::SpreadReach,
@@ -78,6 +80,7 @@ impl Field {
             Self::OffsetX => "X",
             Self::OffsetY => "Y",
             Self::Scale => "Scale",
+            Self::FrameSpeed => "Frames/s",
             Self::MotionSpeed => "Speed",
             Self::MotionReach | Self::SpreadReach => "Distance",
         }
@@ -116,6 +119,7 @@ impl Field {
             Self::OffsetX => crosshair.offset_x,
             Self::OffsetY => crosshair.offset_y,
             Self::Scale => crosshair.scale,
+            Self::FrameSpeed => crosshair.animation.speed,
             Self::MotionSpeed => crosshair.motion.speed,
             Self::MotionReach => crosshair.motion.reach,
             Self::SpreadReach => crosshair.spread.reach,
@@ -141,6 +145,7 @@ impl Field {
             Self::Opacity => (0, 100),
             Self::OffsetX | Self::OffsetY => (-100, 100),
             Self::Scale => (1, MAX_SCALE),
+            Self::FrameSpeed => (1, 30),
             Self::MotionSpeed => (0, 120),
             Self::MotionReach | Self::SpreadReach => (0, 30),
         }
@@ -173,6 +178,7 @@ impl Field {
                 !crosshair.shape.enabled
             }
             Self::ImageSize | Self::ImageRotation => !crosshair.image.enabled,
+            Self::FrameSpeed => !crosshair.drawing.enabled,
             Self::MotionSpeed => crosshair.motion.kind == MotionKind::None,
             Self::MotionReach => crosshair.motion.kind != MotionKind::Pulse,
             Self::SpreadReach => !crosshair.spread.enabled,
@@ -201,6 +207,7 @@ impl Field {
             Self::DotSize => crosshair.dot.enabled = true,
             Self::OutlineThickness => crosshair.outline.enabled = true,
             Self::CircleRadius | Self::CircleThickness => crosshair.circle.enabled = true,
+            Self::FrameSpeed => crosshair.drawing.enabled = true,
             Self::MotionSpeed => crosshair.motion.kind = MotionKind::Spin,
             Self::MotionReach => crosshair.motion.kind = MotionKind::Pulse,
             Self::SpreadReach => crosshair.spread.enabled = true,
@@ -235,6 +242,7 @@ impl Field {
             Self::OffsetX => &mut crosshair.offset_x,
             Self::OffsetY => &mut crosshair.offset_y,
             Self::Scale => &mut crosshair.scale,
+            Self::FrameSpeed => &mut crosshair.animation.speed,
             Self::MotionSpeed => &mut crosshair.motion.speed,
             Self::MotionReach => &mut crosshair.motion.reach,
             Self::SpreadReach => &mut crosshair.spread.reach,

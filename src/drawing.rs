@@ -33,6 +33,11 @@ pub struct Drawing {
 }
 
 impl Drawing {
+    /// The same picture, on or off.
+    pub fn with_enabled(self, enabled: bool) -> Self {
+        Self { enabled, ..self }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.pixels.is_empty()
     }

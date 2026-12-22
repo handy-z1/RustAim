@@ -161,7 +161,7 @@ impl Editor {
                 }
             }
             tool => {
-                let start = self.config.active_crosshair().drawing.clone();
+                let start = self.drawing().clone();
                 self.drag = Some(Drag::Stroke {
                     from: place,
                     last: place,
@@ -206,7 +206,7 @@ impl Editor {
                 drawing
             }
             None => {
-                let mut drawing = self.config.active_crosshair().drawing.clone();
+                let mut drawing = self.drawing().clone();
                 let places = drawing::line(last, place);
                 self.pen.apply(&mut drawing, &places, erase);
                 drawing
@@ -217,11 +217,15 @@ impl Editor {
 
     pub(super) fn set_drawing(&mut self, mut drawing: Drawing, cx: &mut Context<Self>) {
         drawing.enabled = true;
-        self.edit(Kind::Drawing, cx, |crosshair| crosshair.drawing = drawing);
+        let frame = self.frame();
+        self.edit(Kind::Drawing, cx, |crosshair| {
+            crosshair.drawing.enabled = true;
+            *crosshair.frame_mut(frame) = drawing;
+        });
     }
 
     fn fill_area(&mut self, place: Place, erase: bool, cx: &mut Context<Self>) {
-        let mut drawing = self.config.active_crosshair().drawing.clone();
+        let mut drawing = self.drawing().clone();
         let color = (!erase).then_some(self.pen.color);
         for start in self.pen.touches(place).0 {
             let Some(area) = drawing.area(start) else {
@@ -236,9 +240,8 @@ impl Editor {
 
     /// The color shown at `place`, without the crosshair's opacity.
     fn color_at(&self, place: Place) -> Option<Color> {
-        let crosshair = self.config.active_crosshair();
-        crosshair.drawing.get(place).or_else(|| {
-            let pixels = flat_pixels(crosshair);
+        self.drawing().get(place).or_else(|| {
+            let pixels = flat_pixels(&self.shown_crosshair());
             let mut pixels = pixels.into_iter();
             pixels.find(|(other, _)| *other == place).map(|it| it.1)
         })
@@ -361,12 +364,17 @@ impl Editor {
                 cx.notify();
             }),
         );
-        let empty = self.config.active_crosshair().drawing.is_empty();
+        let empty = self.drawing().is_empty();
         let clear = wide_button("clear", "Clear")
             .when(empty, |button| button.opacity(0.4))
             .on_click(cx.listener(|this, _, _, cx| {
-                this.edit(Kind::Step, cx, |crosshair| crosshair.drawing.clear());
-                this.say_undoable("Cleared the drawing.", cx);
+                let frame = this.frame();
+                this.edit(Kind::Step, cx, |crosshair| {
+                    crosshair.frame_mut(frame).clear()
+                });
+                let animated = this.config.active_crosshair().frame_count() > 1;
+                let what = if animated { "frame" } else { "drawing" };
+                this.say_undoable(format!("Cleared the {what}."), cx);
             }));
         let convert = wide_button("convert", "Convert to drawing")
             .tooltip(hint(

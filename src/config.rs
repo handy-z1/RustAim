@@ -20,6 +20,8 @@ const HEADER: &str = "\
 
 /// The most that [`Crosshair::scale`] can enlarge a crosshair.
 pub const MAX_SCALE: i32 = 4;
+/// The most frames a drawing can have.
+pub const MAX_FRAMES: usize = 32;
 /// How far a crosshair can be from the middle of the screen.
 const MAX_OFFSET: i32 = 10_000;
 
@@ -225,8 +227,19 @@ pub struct Crosshair {
     pub shape: Shape,
     pub image: Image,
     pub drawing: Drawing,
+    pub animation: Animation,
     pub motion: Motion,
     pub spread: Spread,
+}
+
+/// What makes a drawing move: more pictures, shown one after the other.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Animation {
+    /// Frames a second.
+    pub speed: i32,
+    /// What follows the drawing itself, which is the first frame.
+    pub frames: Vec<Drawing>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -401,6 +414,57 @@ impl Default for Game {
     }
 }
 
+impl Default for Animation {
+    fn default() -> Self {
+        Self {
+            speed: 8,
+            frames: Vec::new(),
+        }
+    }
+}
+
+impl Crosshair {
+    /// How many frames the drawing has, at least 1.
+    pub fn frame_count(&self) -> usize {
+        self.animation.frames.len() + 1
+    }
+
+    /// One frame of the drawing, counted from 0.
+    pub fn frame(&self, index: usize) -> &Drawing {
+        let later = index.checked_sub(1);
+        let later = later.and_then(|index| self.animation.frames.get(index));
+        later.unwrap_or(&self.drawing)
+    }
+
+    pub fn frame_mut(&mut self, index: usize) -> &mut Drawing {
+        let later = index.checked_sub(1);
+        let later = later.and_then(|index| self.animation.frames.get_mut(index));
+        later.unwrap_or(&mut self.drawing)
+    }
+
+    pub fn frames(&self) -> Vec<Drawing> {
+        (0..self.frame_count())
+            .map(|index| self.frame(index).clone())
+            .collect()
+    }
+
+    /// Replaces all frames of the drawing. It stays shown or hidden.
+    pub fn set_frames(&mut self, frames: Vec<Drawing>) {
+        let mut frames = frames.into_iter();
+        let enabled = self.drawing.enabled;
+        self.drawing = frames.next().unwrap_or_default().with_enabled(enabled);
+        self.animation.frames = frames.collect();
+    }
+
+    /// The crosshair with one frame of its drawing, standing still.
+    pub fn at_frame(&self, index: usize) -> Self {
+        let mut still = self.clone();
+        still.drawing = self.frame(index).clone().with_enabled(self.drawing.enabled);
+        still.animation.frames = Vec::new();
+        still
+    }
+}
+
 impl Default for Motion {
     fn default() -> Self {
         Self {
@@ -534,6 +598,7 @@ impl Default for Crosshair {
             shape: Shape::default(),
             image: Image::default(),
             drawing: Drawing::default(),
+            animation: Animation::default(),
             motion: Motion::default(),
             spread: Spread::default(),
         }
@@ -718,6 +783,12 @@ impl Config {
                 *value = (*value).clamp(0, max);
             }
             preset.lines.count = preset.lines.count.clamp(1, 12);
+            preset.animation.speed = preset.animation.speed.clamp(1, 60);
+            preset.animation.frames.truncate(MAX_FRAMES - 1);
+            for frame in &mut preset.animation.frames {
+                // Only the first one says whether the drawing shows.
+                frame.enabled = true;
+            }
             preset.scale = preset.scale.clamp(1, MAX_SCALE);
             for turn in [
                 &mut preset.lines.rotation,
@@ -777,6 +848,16 @@ pub fn new_file(config: &Config) -> Result<String> {
 
 fn merge_tables(old: &mut dyn TableLike, new: &dyn TableLike) {
     for (key, new_item) in new.iter() {
+        let was_value = old.get(key).is_some_and(Item::is_value);
+        if old.contains_key(key)
+            && was_value != new_item.is_value()
+            && let Some(mut key) = old.key_mut(key)
+        {
+            // `games = []` becomes `[[games]]`, or the other way around. Only the first has a
+            // space after the name.
+            let space = if was_value { "" } else { " " };
+            key.leaf_decor_mut().set_suffix(space);
+        }
         match old.get_mut(key) {
             Some(old_item) => merge_items(old_item, new_item),
             None => {
@@ -1032,6 +1113,39 @@ mod tests {
     }
 
     #[test]
+    fn frames_come_and_go() {
+        let color = Crosshair::default().color;
+        let dot = |x| {
+            let mut drawing = Drawing::default().with_enabled(true);
+            drawing.set((x, 0), Some(color));
+            drawing
+        };
+        let mut config = Config::default();
+        let mut text = new_file(&config).unwrap();
+        for count in [3, 1, 2, 40] {
+            let frames: Vec<_> = (0..count).map(dot).collect();
+            config.presets[1].drawing.enabled = true;
+            config.presets[1].set_frames(frames);
+            config.presets[1].animation.speed = 12;
+            config.sanitize();
+            text = merge_into(&text, &config).unwrap();
+            assert_eq!(Config::parse(&text).unwrap(), config, "{text}");
+            let tables = text.matches("[[presets.animation.frames]]").count();
+            assert_eq!(tables, config.presets[1].animation.frames.len(), "{text}");
+            let crosshair = &config.presets[1];
+            assert_eq!(
+                crosshair.frame_count(),
+                count.min(MAX_FRAMES as i32) as usize
+            );
+            let last = crosshair.at_frame(crosshair.frame_count() - 1);
+            assert!(last.drawing.enabled && last.animation.frames.is_empty());
+            assert_eq!(last.drawing.pixels().count(), 1);
+        }
+        let alone = config.presets[1].at_frame(5);
+        assert_eq!(alone.drawing, dot(5));
+    }
+
+    #[test]
     fn games_come_and_go() {
         let text = "[[games]]\nexe = 'C:\\Games\\cs2.exe' # mine\npreset = 2\n\n\
                     [[games]]\nexe = \"b.exe\"\npreset = 70\naiming = false\n";
@@ -1045,6 +1159,12 @@ mod tests {
         let saved = merge_into(text, &config).unwrap();
         assert_eq!(Config::parse(&saved).unwrap(), config, "{saved}");
         assert!(saved.contains("# mine"), "{saved}");
+        // A comment above an empty list stays above it.
+        let empty = "# Mine\ngames = [] # none\n";
+        let merged = merge_into(empty, &config).unwrap();
+        assert!(merged.starts_with("# Mine\n") || merged.contains("\n# Mine\n"));
+        assert!(merged.contains("[[games]]"), "{merged}");
+        assert_eq!(Config::parse(&merged).unwrap(), config);
         config.games.clear();
         let saved = merge_into(&saved, &config).unwrap();
         assert_eq!(Config::parse(&saved).unwrap(), config, "{saved}");

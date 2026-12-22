@@ -40,6 +40,11 @@ impl Editor {
             .border_l_1()
             .border_color(rgb(theme::RAISED))
             .child(self.properties(window, cx))
+            .children(
+                (self.layer == Layer::Drawing).then(|| {
+                    section("Animation").child(content().child(self.animation(window, cx)))
+                }),
+            )
             .children(self.color(window, cx))
             .child(self.position(window, cx))
             .child(self.backdrops(cx))

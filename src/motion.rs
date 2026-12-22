@@ -64,12 +64,23 @@ impl Spread {
 /// Whether `crosshair` moves by itself.
 pub fn moves(crosshair: &Crosshair) -> bool {
     let config::Motion { kind, speed, .. } = crosshair.motion;
-    kind != MotionKind::None && speed > 0
+    let animated = crosshair.drawing.enabled && crosshair.frame_count() > 1;
+    animated || (kind != MotionKind::None && speed > 0)
+}
+
+/// Goes to the frame of the drawing that shows at `time`.
+fn play(crosshair: &mut Crosshair, time: Duration) {
+    let count = crosshair.frame_count();
+    if count > 1 {
+        let frame = time.as_secs_f64() * f64::from(crosshair.animation.speed);
+        *crosshair = crosshair.at_frame((frame as u64 % count as u64) as usize);
+    }
 }
 
 /// `crosshair` as it looks `time` after it began to move, spread by `spread` from 0 to 1.
 pub fn at(crosshair: &Crosshair, time: Duration, spread: f32) -> Crosshair {
     let mut moved = crosshair.clone();
+    play(&mut moved, time);
     let motion = &crosshair.motion;
     let rounds = time.as_secs_f64() * f64::from(motion.speed) / 60.0;
     let round = rounds.fract() as f32;
@@ -149,6 +160,8 @@ fn with_hue(color: Color, by: f32) -> Color {
 mod tests {
     use super::*;
 
+    use crate::drawing::Drawing;
+
     const MINUTE: Duration = Duration::from_secs(60);
 
     fn moving(kind: MotionKind) -> Crosshair {
@@ -174,6 +187,28 @@ mod tests {
             assert_eq!(at(&crosshair, MINUTE * 3, 0.0), crosshair, "{kind:?}");
             let changes = at(&crosshair, MINUTE / 3, 0.0) != crosshair;
             assert_eq!(changes, kind != MotionKind::None, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn drawings_play_their_frames() {
+        let mut crosshair = Crosshair::default();
+        let color = crosshair.color;
+        let frames = (0..3).map(|x| {
+            let mut drawing = Drawing::default();
+            drawing.set((x, 0), Some(color));
+            drawing
+        });
+        crosshair.set_frames(frames.collect());
+        crosshair.animation.speed = 10;
+        assert!(!moves(&crosshair));
+        crosshair.drawing.enabled = true;
+        assert!(moves(&crosshair));
+        for (ms, x) in [(0, 0), (99, 0), (101, 1), (250, 2), (301, 0)] {
+            let shown = at(&crosshair, Duration::from_millis(ms), 0.0);
+            assert!(shown.drawing.get((x, 0)).is_some(), "{ms}");
+            // Nothing is drawn again until the next frame.
+            assert_eq!(shown, crosshair.at_frame(x as usize));
         }
     }
 
