@@ -104,9 +104,11 @@ Untuk update, jalankan installer versi yang lebih baru. Installer akan menutup R
 - **Pakai gambar:** pilih file PNG, JPG, GIF, WebP, atau BMP, seret ke editor, atau tempel. RustAim bisa memiringkannya, menghapus latarnya, mewarnainya, atau mengubahnya jadi piksel yang bisa kamu edit lagi.
 - **Susun dari layer:** 1 sampai 12 garis di sudut mana pun, garis luar, titik, lingkaran, outline, dan sembilan bentuk, dari segitiga dan chevron sampai bintang dan hati. Sebagian besar layer bisa punya warna sendiri.
 - **Bikin bergerak:** berputar, berdenyut, memudar, atau berganti-ganti warna pelangi dengan kecepatan sesukamu, dan melebar saat kamu menembak.
+- **Animasikan:** gambar frame demi frame, atau pilih GIF, WebP animasi, atau PNG animasi dan langsung diputar di layarmu.
 - **Bawa crosshair dari game:** tekan Ctrl+V di mana saja dalam editor untuk mengimpor kode crosshair Valorant atau CS2.
 - **Bagikan:** salin crosshair mana pun sebagai kode RustAim pendek yang bisa ditempel orang lain, atau simpan sebagai PNG transparan.
 - **Bawa ke game:** salin sebagai kode crosshair Valorant atau CS2. RustAim memberi tahu bagian yang tidak bisa ditampilkan game, misalnya lingkaran.
+- **Perbaiki kode CS2 lama:** CS2 menolak kode yang diawali `CSGO-`. RustAim mengubahnya jadi kode yang diterima CS2.
 - **Mulai dari crosshair siap pakai:** ada 51, termasuk logo RustAim, roda gigi Rust, dan seekor kepiting.
 
 **Editor yang terasa seperti program grafis**
@@ -119,12 +121,14 @@ Untuk update, jalankan installer versi yang lebih baru. Installer akan menutup R
 
 **Saat kamu main**
 - **Crosshair untuk tiap game:** pilih preset untuk sebuah game, dan RustAim akan berganti saat game itu muncul di depan. Crosshair juga bisa disembunyikan di tempat lain.
+- **Posisi untuk tiap game:** geser crosshair untuk game yang titik bidiknya bukan di tengah layar.
 - **Saat membidik:** sembunyikan crosshair, tampilkan hanya saat itu, atau ganti ke preset lain. Bisa dengan tombol kanan, tengah, atau samping mouse, ditahan atau ditekan sekali (mati secara default).
 - **Hilang di menu:** crosshair bisa sembunyi saat game menampilkan pointer mouse, misalnya di menu, peta, atau inventori (mati secara default).
 - **Sampai 100 preset:** masing-masing bergambar, bisa kamu seret ke urutan mana pun, dan diganti lewat ikon tray atau hotkey global: berikutnya, sebelumnya, atau satu hotkey untuk tiap preset.
 - **Monitor mana pun:** monitor utama, monitor tertentu, atau monitor tempat jendela aktif berada.
 - **Kembali sendiri:** setelah sleep, saat monitor dicabut atau dipasang, dan saat game kembali menaruh dirinya di posisi paling atas.
 - **Ikut menyala bersama Windows:** kalau kamu menyalakannya (mati secara default).
+- **Untuk streamer:** RustAim bisa menyimpan gambar transparan crosshair untuk OBS, supaya penontonmu juga melihatnya (mati secara default).
 
 <a id="anti-cheat"></a>
 ## Anti-cheat
@@ -294,6 +298,7 @@ Nomor preset dihitung dari 0, jadi preset pertama adalah `0`, yaitu yang dipilih
 | `monitor` | `"primary"` | `"primary"`, `"follow-foreground"`, atau nomor monitor |
 | `only_in_games` | `false` | Sembunyikan crosshair di luar `games` yang terdaftar |
 | `hide_with_pointer` | `false` | Sembunyikan crosshair saat pointer mouse tampil, misalnya di menu game |
+| `stream_picture` | `false` | Simpan `crosshair-for-obs.png`, gambar crosshair untuk OBS, di sebelah file config |
 | `aiming.action` | `"nothing"` | Saat membidik: `"hide"`, `"show"` (hanya saat itu), atau `"switch"` ke `aiming.preset` |
 | `aiming.button`, `.toggle` | `"right"`, `false` | Juga `"middle"`, `"back"`, dan `"forward"`. `toggle` berarti tekan sekali, bukan ditahan |
 | `aiming.preset` | `"active"` | `"active"` atau nomor preset |
@@ -307,6 +312,7 @@ Setiap entri `[[games]]` adalah satu game.
 | `name` | tidak ada | Nama yang ditampilkan di editor |
 | `preset` | `"active"` | `"active"` atau nomor preset |
 | `aiming` | `true` | Apakah `aiming` berlaku di game ini |
+| `offset_x`, `offset_y` | `0` | Menggeser crosshair di game ini, ditambahkan ke posisi preset |
 
 Setiap entri `[[presets]]` adalah satu crosshair. Ukuran dalam piksel fisik dan warna ditulis `"#RRGGBB"` atau `"#RRGGBBAA"`.
 
@@ -334,6 +340,8 @@ Setiap entri `[[presets]]` adalah satu crosshair. Ukuran dalam piksel fisik dan 
 | `motion.speed`, `.reach` | `30`, `6` | Siklus per menit, dan seberapa jauh denyutnya |
 | `spread.enabled`, `.reach` | `false`, `8` | Merenggangkan garis selama tombol kiri mouse ditahan |
 | `drawing` | kosong | `rows` berisi huruf, satu untuk tiap piksel. Setiap huruf mewakili salah satu `colors`. `left` dan `top` menentukan titik mulainya. |
+| `animation.speed` | `8` | Jumlah frame per detik, 1 sampai 60 |
+| `animation.frames` | kosong | Frame setelah `drawing`, ditulis dengan cara yang sama. Paling banyak 32 termasuk yang pertama. |
 
 </details>
 

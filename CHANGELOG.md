@@ -12,6 +12,14 @@ The release workflow copies the part for a version into its GitHub release, so a
 - **Can't see the crosshair?** Settings now starts with what may hide it, such as a game in exclusive fullscreen, a hotkey that turned it off, or a program that isn't on your list of games, with a button that fixes it. The editor also tells you when a game looked like it was in exclusive fullscreen. RustAim asks Windows for that and never looks at the game.
 - **Crosshair for OBS.** OBS captures your game without RustAim, so viewers don't see your crosshair. Turn on Streaming in Settings, and RustAim keeps a transparent picture of it up to date for an Image source. It is as big as your monitor, with the crosshair in place.
 - **A position for each game.** Some games, such as those seen from over the shoulder, don't aim at the middle of the screen. Press **Position** next to a game in Settings and move its crosshair while you look at it.
+- **Animated crosshairs.** Draw a crosshair frame by frame: the Drawing layer has an Animation part where you add frames, put them in order and set their speed, with the frame before showing through. Or choose a GIF, an animated WebP or an animated PNG, and it plays on your screen. **Convert to drawing** turns it into frames you can change, up to 32.
+
+### Known limits
+
+- The picture for OBS shows a moving crosshair standing still.
+- RustAim never hooks into a game, so it can't show over true exclusive fullscreen. Use borderless or windowed fullscreen.
+- The installer isn't code-signed yet, so Windows SmartScreen may warn you the first time.
+- Windows 10 and 11 only.
 
 ## [0.6.1] - 2026-12-21
 

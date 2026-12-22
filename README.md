@@ -100,9 +100,11 @@ To update, run the installer of the newer version. It closes RustAim first and k
 - **Use a picture:** choose a PNG, JPG, GIF, WebP or BMP file, drop it on the editor or paste it. RustAim can tilt it, remove its background, color it or convert it to a drawing that you can change pixel by pixel.
 - **Build it from layers:** 1 to 12 lines at any angle, outer lines, dot, circle, outline and nine shapes, from triangle and chevron to star and heart. Most layers can have a color of their own.
 - **Make it move:** spin, pulse, fade or run through all colors at any speed, and spread while you fire.
+- **Animate it:** draw it frame by frame, or choose a GIF, an animated WebP or an animated PNG and it plays on your screen.
 - **Bring your game crosshair:** press Ctrl+V anywhere in the editor to import a Valorant or CS2 crosshair code.
 - **Share it:** copy any crosshair as a short RustAim code that others can paste, or save it as a transparent PNG.
 - **Take it into your game:** copy it as a Valorant or CS2 crosshair code. RustAim says what the game can't show, such as a circle.
+- **Fix an old CS2 code:** CS2 refuses codes that start with `CSGO-`. RustAim turns yours into one that CS2 takes.
 - **Start from a ready-made crosshair:** 51 of them, including RustAim's logo, Rust's gear and a crab.
 
 **An editor that works like a graphics program**
@@ -115,12 +117,14 @@ To update, run the installer of the newer version. It closes RustAim first and k
 
 **While you play**
 - **A crosshair for each game:** pick a preset for a game, and RustAim switches when that game comes to the front. It can also stay hidden everywhere else.
+- **A position for each game:** move the crosshair for a game that doesn't aim at the middle of the screen, such as one seen from over the shoulder.
 - **While you aim:** hide the crosshair, show it only then, or switch to another preset. Works with the right, middle or side mouse buttons, held or pressed once (off by default).
 - **Gone in menus:** the crosshair can hide while the game shows the mouse pointer, such as in its menus, map or inventory (off by default).
 - **Up to 100 presets:** each with a picture, in any order you drag them into, switched from the tray icon or with global hotkeys: next, previous, or one hotkey for each preset.
 - **Any monitor:** the primary one, a fixed one, or the one with the active window.
 - **Comes back by itself:** after sleep, when monitors come and go, and when a game puts itself on top again.
 - **Starts with Windows:** if you turn it on (off by default).
+- **For streamers:** RustAim can keep a transparent picture of the crosshair for OBS, so your viewers see it, too (off by default).
 
 ## Anti-cheat
 
@@ -140,6 +144,7 @@ What it does use, all of it ordinary Windows features that any desktop app can u
 - **The game in front** from window events (`SetWinEventHook`, out of context, so nothing is loaded into other programs), and its name from Windows' list of running programs, as Task Manager does.
 - **Mouse buttons** from Windows' Raw Input, which can only listen. RustAim only asks for them when an option needs them, such as what happens while you aim, or spreading while you fire.
 - **Whether the mouse pointer shows**, for hiding the crosshair in game menus, from the same window events that screen readers use. Only when that option is on.
+- **Whether a program has the screen for itself**, to tell you why the crosshair may not show. Windows keeps this to know when to hold back notifications, and RustAim asks Windows, not the game.
 
 > [!WARNING]
 > No overlay app can promise that every game allows it. Anti-cheat looks for programs that change or read a game, and RustAim does neither, but each game, league and tournament makes its own rules about crosshair overlays. Check them before you use RustAim in ranked, league or tournament play.
@@ -169,6 +174,8 @@ If an antivirus still flags it, please [open an issue](https://github.com/handy-
 
 <details>
 <summary><b>The crosshair doesn't show in my game.</b></summary>
+
+Open **Settings** in the editor. **Can't see the crosshair?** at the top lists what may hide it, with a button that fixes it. What usually helps:
 
 - Set the game to **borderless** or **windowed fullscreen**. RustAim can't show over true exclusive fullscreen ([why](#get-rustaim)).
 - Press **Ctrl+Alt+F9**. It shows and hides the crosshair, so you may have hidden it.
@@ -201,6 +208,19 @@ Select it and press **Ctrl+C** in the editor. That copies a short `RustAim:` cod
 </details>
 
 <details>
+<summary><b>How do I show the crosshair on my stream?</b></summary>
+
+OBS captures the game without RustAim, so your viewers don't see the crosshair. To show it to them:
+
+1. Turn on **Crosshair for OBS** under **Streaming** in Settings.
+2. In OBS, add an **Image** source over your game and choose `crosshair-for-obs.png`. Settings shows where it is.
+3. Right-click the source and choose **Transform > Fit to screen**.
+
+The picture follows your changes within two seconds, and is empty while the crosshair is hidden. A crosshair that moves stands still in it.
+
+</details>
+
+<details>
 <summary><b>How do I uninstall it?</b></summary>
 
 1. Open **Settings > Apps > Installed apps** in Windows (on Windows 10, **Apps & features**), find RustAim and choose **Uninstall**. It closes RustAim and turns off **Start with Windows** for you.
@@ -225,6 +245,7 @@ Editor shortcuts work while the editor is in front. The hotkeys work everywhere,
 | Ctrl+D, Ctrl+Del | Duplicate or delete the preset |
 | Ctrl+C | Copy the crosshair as a RustAim code |
 | Ctrl+V | Import a RustAim, Valorant or CS2 code, or use a copied picture |
+| , and . | The frame before or after, in an animated drawing |
 | V, P, E | Select, pencil, eraser |
 | L, R, O | Line, rectangle, ellipse. Shift keeps them even. |
 | B, I | Fill an area, pick a color |
@@ -285,6 +306,7 @@ Preset numbers count from 0, so the first preset is `0`, the one **Ctrl+1** pick
 | `monitor` | `"primary"` | `"primary"`, `"follow-foreground"` or a monitor number |
 | `only_in_games` | `false` | Hide the crosshair outside of the listed `games` |
 | `hide_with_pointer` | `false` | Hide the crosshair while the mouse pointer shows, such as in a game's menus |
+| `stream_picture` | `false` | Keep `crosshair-for-obs.png`, a picture of the crosshair for OBS, next to the config file |
 | `aiming.action` | `"nothing"` | While you aim: `"hide"`, `"show"` (only then) or `"switch"` to `aiming.preset` |
 | `aiming.button`, `.toggle` | `"right"`, `false` | Also `"middle"`, `"back"` and `"forward"`. `toggle` means pressing once instead of holding |
 | `aiming.preset` | `"active"` | `"active"` or a preset number |
@@ -298,6 +320,7 @@ Each `[[games]]` entry is one game.
 | `name` | none | What the editor calls it |
 | `preset` | `"active"` | `"active"` or a preset number |
 | `aiming` | `true` | Whether `aiming` counts in this game |
+| `offset_x`, `offset_y` | `0` | Moves the crosshair in this game, on top of the preset's own position |
 
 Each `[[presets]]` entry is one crosshair. Sizes are physical pixels and colors are `"#RRGGBB"` or `"#RRGGBBAA"`.
 
@@ -325,6 +348,8 @@ Each `[[presets]]` entry is one crosshair. Sizes are physical pixels and colors 
 | `motion.speed`, `.reach` | `30`, `6` | Rounds a minute, and how far a pulse goes |
 | `spread.enabled`, `.reach` | `false`, `8` | Moves the lines apart while the left mouse button is held |
 | `drawing` | empty | `rows` of letters, one for each pixel. Each letter stands for one of its `colors`. `left` and `top` say where it starts. |
+| `animation.speed` | `8` | Frames a second, from 1 to 60 |
+| `animation.frames` | empty | The frames after `drawing`, each written like it. Up to 32 with the first. |
 
 </details>
 
