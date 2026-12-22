@@ -6,6 +6,10 @@ The release workflow copies the part for a version into its GitHub release, so a
 
 ## [Unreleased]
 
+### What's new
+
+- **Fix old CS2 codes.** Since September 2026, CS2 refuses codes that start with `CSGO-`. Copy yours, press **Fix my old code** on the New preset page, and a code that CS2 takes is on your clipboard. Importing an old code offers it, too.
+
 ## [0.6.1] - 2026-12-21
 
 A usability pass over the editor.

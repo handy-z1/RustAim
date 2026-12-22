@@ -13,7 +13,7 @@ use image::{ImageFormat, Rgba, RgbaImage};
 use rustaim_gamecodes::Game;
 
 use super::{Editor, draw::wide_button, preview, widgets::hint};
-use crate::{config::Crosshair, export, raster::Bitmap, share, win32};
+use crate::{config::Crosshair, export, raster::Bitmap, share};
 
 impl Editor {
     pub(super) fn sharing(&self, cx: &mut Context<Self>) -> Div {
@@ -56,8 +56,7 @@ impl Editor {
 
     /// Puts a code that `game` imports on the clipboard, and says what the game can't show.
     pub(super) fn copy_game_code(&mut self, game: Game, cx: &mut Context<Self>) {
-        let height = win32::screen(self.config.monitor).map_or(1080, |screen| screen.height());
-        let exported = export::export(self.config.active_crosshair(), game, height);
+        let exported = export::export(self.config.active_crosshair(), game, self.screen_height());
         let name = match game {
             Game::Valorant => "Valorant",
             Game::Cs2 => "CS2",

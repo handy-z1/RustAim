@@ -14,6 +14,22 @@ pub fn is_code(text: &str) -> bool {
     rustaim_gamecodes::detect(text).is_ok()
 }
 
+pub fn is_cs2_code(text: &str) -> bool {
+    matches!(
+        rustaim_gamecodes::detect(text),
+        Ok(Source::Cs2 | Source::Cs2Legacy)
+    )
+}
+
+/// The code that CS2 takes now, if `code` is one it stopped taking in September 2026.
+pub fn renewed_cs2(code: &str, screen_height: i32) -> Option<String> {
+    if rustaim_gamecodes::detect(code) != Ok(Source::Cs2Legacy) {
+        return None;
+    }
+    let height = screen_height.clamp(240, i32::from(u16::MAX)) as u16;
+    rustaim_gamecodes::renew(code, height).ok()
+}
+
 /// `screen_height` scales codes whose sizes are meant for a particular resolution.
 pub fn import(code: &str, screen_height: i32) -> Result<Imported, Error> {
     let source = rustaim_gamecodes::detect(code)?;

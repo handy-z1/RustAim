@@ -123,6 +123,19 @@ pub fn encode(spec: &CrosshairSpec, game: Game, screen_height: u16) -> String {
     }
 }
 
+/// Writes an old CS2 or CS:GO code as one that CS2 imports now. Since its update of
+/// September 2026 it refuses codes that start with `CSGO-`.
+///
+/// ```
+/// let code = rustaim_gamecodes::renew("CSGO-LibdP-VCVEd-ESayK-rSivi-2UBtG", 1080).unwrap();
+/// assert_eq!(code.len(), 46);
+/// assert!(rustaim_gamecodes::renew("0;P;c;5", 1080).is_err());
+/// ```
+pub fn renew(code: &str, screen_height: u16) -> Result<String, Error> {
+    let new = cs2::decode(code)?.renewed(screen_height);
+    Ok(cs2::encode(&Cs2Crosshair::V1(new)))
+}
+
 /// Detects, decodes and converts `code` to a [`CrosshairSpec`] in one call.
 pub fn decode(code: &str) -> Result<CrosshairSpec, Error> {
     parse(code).map(|c| c.to_spec())

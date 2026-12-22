@@ -1,6 +1,8 @@
 //! Writing a game-neutral crosshair as a code of each game, and reading it back.
 
-use rustaim_gamecodes::{CrosshairSpec, Dot, Game, Lines, Outline, cs2, decode, encode, valorant};
+use rustaim_gamecodes::{
+    CrosshairSpec, Dot, Game, Lines, Outline, cs2, decode, encode, renew, valorant,
+};
 
 fn spec() -> CrosshairSpec {
     let inner = Lines::fixed(2.0, 6.0, 3.0, 1.0);
@@ -109,4 +111,45 @@ fn cs2_dot_alone() {
     assert_eq!(back.inner, None);
     assert_eq!(back.dot.map(|dot| dot.size), Some(4.0));
     assert_eq!(back.outline, None);
+}
+
+fn renewed(code: &str) -> cs2::Cs2V1 {
+    let new = renew(code, 1080).unwrap();
+    assert_eq!(cs2::container(&new), Some(cs2::Container::Cs2), "{new}");
+    match cs2::decode(&new).unwrap() {
+        cs2::Cs2Crosshair::V1(c) => c,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn old_csgo_codes_keep_their_look() {
+    let code = "CSGO-WsnnD-eHaMw-QNDf9-oxuDh-ydOUD";
+    let c = renewed(code);
+    // Dynamic lines stay dynamic: length 10, thickness 0.6 and gap -2.2 at 1080 lines.
+    assert_eq!((c.style, c.follow_recoil), (2, true));
+    assert_eq!((c.length, c.thickness, c.gap), (23, 1, 2));
+    assert_eq!(c.color, [50, 250, 50, 200]);
+    assert_eq!((c.split_distance, c.outer_split_alpha), (3, 1.0));
+    let (old, new) = (
+        decode(code).unwrap(),
+        decode(&renew(code, 1080).unwrap()).unwrap(),
+    );
+    assert_eq!((old.t_style, old.dot), (new.t_style, new.dot));
+}
+
+#[test]
+fn codes_of_early_cs2_keep_their_pixels() {
+    let c = renewed("CSGO-vcmKL-TWb8f-ddSDD-qM2Xx-T66VH");
+    assert_eq!((c.style, c.length, c.thickness, c.gap), (4, 4, 5, 0));
+    assert_eq!((c.color, c.screen_height), ([172, 14, 61, 255], 1080));
+    assert!(c.follow_recoil && c.center_dot && !c.t_style);
+    assert_eq!(c.outline_mode, cs2::OutlineMode::Full);
+}
+
+#[test]
+fn new_codes_stay_as_they_are() {
+    let code = encode(&spec(), Game::Cs2, 1440);
+    assert_eq!(renew(&code, 1080).unwrap(), code);
+    assert!(renew("0;P;c;5", 1080).is_err() && renew("", 1080).is_err());
 }

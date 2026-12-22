@@ -5,7 +5,9 @@ use gpui::{AnyElement, Context, Div, Stateful, canvas, div, fill, prelude::*, px
 use super::{
     Editor, MAX_PRESETS, Page,
     draw::Tool,
-    preview, theme,
+    preview,
+    settings::setting,
+    theme,
     widgets::{button, caption, control, icon, text_input},
 };
 use crate::templates;
@@ -70,6 +72,7 @@ impl Editor {
                     .gap(px(12.))
                     .child(div().flex().gap(px(12.)).child(draw).child(picture))
                     .child(self.code_row(cx))
+                    .child(self.old_code_row(cx))
                     .child(div().mt(px(8.)).text_color(rgb(theme::DIM)).child(about))
                     .children(groups),
             )
@@ -97,6 +100,18 @@ impl Editor {
             )
             .child(div().w(px(300.)).child(text_input(&self.code, true)))
             .child(import)
+    }
+
+    /// For codes from before CS2 changed them.
+    fn old_code_row(&self, cx: &mut Context<Self>) -> Div {
+        let fix = button("fix-code", "Fix my old code")
+            .on_click(cx.listener(|this, _, _, cx| this.renew_cs2_code(cx)));
+        setting(
+            "CS2 refuses your old code?",
+            "Since September 2026, CS2 doesn't take codes that start with CSGO-. Copy yours, \
+             and RustAim puts a new one on the clipboard.",
+            fix,
+        )
     }
 
     /// The template at a place in a group.

@@ -24,10 +24,10 @@ use std::{cell::Cell, rc::Rc, time::Duration};
 use anyhow::{Context as _, Result, bail};
 use futures::channel::mpsc::UnboundedSender;
 use gpui::{
-    AnyWindowHandle, AsyncApp, Bounds, Context, Entity, ExternalPaths, FocusHandle, Focusable as _,
-    KeyDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollDelta, ScrollEvent,
-    ScrollHandle, SharedString, Subscription, Task, TitlebarOptions, Window, WindowBounds,
-    WindowOptions, canvas, div, prelude::*, px, rgb, size,
+    AnyWindowHandle, AsyncApp, Bounds, ClipboardItem, Context, Entity, ExternalPaths, FocusHandle,
+    Focusable as _, KeyDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollDelta,
+    ScrollEvent, ScrollHandle, SharedString, Subscription, Task, TitlebarOptions, Window,
+    WindowBounds, WindowOptions, canvas, div, prelude::*, px, rgb, size,
 };
 use gpui_base::{
     Root,
@@ -152,7 +152,7 @@ impl EditorWindow {
             editor.status = problem.map(|text| Status {
                 text: text.into(),
                 problem: true,
-                undo: false,
+                offer: None,
                 _timer: None,
             });
             cx.notify();
@@ -252,11 +252,19 @@ struct Typed {
     before: Snapshot,
 }
 
+/// A button in a message.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Offer {
+    /// Undoes what the message is about.
+    Undo,
+    /// Copies a code that CS2 takes, made from one that it no longer does.
+    NewCs2Code(String),
+}
+
 struct Status {
     text: SharedString,
     problem: bool,
-    /// Offers to undo what the message is about.
-    undo: bool,
+    offer: Option<Offer>,
     /// Takes the message away. Problems stay.
     _timer: Option<Task<()>>,
 }
@@ -541,7 +549,7 @@ impl Editor {
         self.status = Some(Status {
             text: text.into(),
             problem: false,
-            undo: false,
+            offer: None,
             _timer: Some(timer),
         });
         cx.notify();
@@ -551,7 +559,30 @@ impl Editor {
     fn say_undoable(&mut self, text: impl Into<SharedString>, cx: &mut Context<Self>) {
         self.say(text, cx);
         if let Some(status) = &mut self.status {
-            status.undo = true;
+            status.offer = Some(Offer::Undo);
+        }
+    }
+
+    /// Like [`Self::say`], with a button, and there until it is dismissed.
+    fn say_offering(
+        &mut self,
+        text: impl Into<SharedString>,
+        offer: Offer,
+        cx: &mut Context<Self>,
+    ) {
+        self.status = Some(Status {
+            text: text.into(),
+            problem: false,
+            offer: Some(offer),
+            _timer: None,
+        });
+        cx.notify();
+    }
+
+    fn take_offer(&mut self, offer: &Offer, window: &mut Window, cx: &mut Context<Self>) {
+        match offer {
+            Offer::Undo => self.undo(window, cx),
+            Offer::NewCs2Code(code) => self.copy_new_cs2_code(code.clone(), cx),
         }
     }
 
@@ -790,7 +821,7 @@ impl Editor {
     }
 
     fn import(&mut self, code: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let height = win32::screen(self.config.monitor).map_or(1080, |screen| screen.height());
+        let height = self.screen_height();
         let own = share::is_code(code);
         let imported = if own {
             let crosshair = share::decode(code);
@@ -816,10 +847,49 @@ impl Editor {
         };
         if self.add_preset(imported.crosshair, window, cx) {
             self.open_page(Page::Design, window, cx);
-            self.say(imported.note.map_or(done.into(), SharedString::from), cx);
+            match import::renewed_cs2(code, height) {
+                Some(new) => self.say_offering(
+                    "Imported. CS2 itself no longer takes this old code. RustAim made you a new one.",
+                    Offer::NewCs2Code(new),
+                    cx,
+                ),
+                None => self.say(imported.note.map_or(done.into(), SharedString::from), cx),
+            }
             self.code
                 .update(cx, |input, cx| input.set_value("", window, cx));
         }
+    }
+
+    /// Of the monitor that the crosshair is on. Game codes depend on it.
+    fn screen_height(&self) -> i32 {
+        win32::screen(self.config.monitor).map_or(1080, |screen| screen.height())
+    }
+
+    /// Puts a new code on the clipboard for the old CS2 code in the text box, or for the one
+    /// on the clipboard if the box is empty.
+    fn renew_cs2_code(&mut self, cx: &mut Context<Self>) {
+        let mut code = self.code.read(cx).value().to_string();
+        if code.trim().is_empty() {
+            let copied = cx.read_from_clipboard().and_then(|item| item.text());
+            code = copied.unwrap_or_default();
+        }
+        if let Some(new) = import::renewed_cs2(&code, self.screen_height()) {
+            self.copy_new_cs2_code(new, cx);
+            return;
+        }
+        let said = match import::is_cs2_code(&code) {
+            true => "This is a new code already. CS2 takes it as it is.",
+            false => "Copy your old code first. It starts with CSGO- and has 34 characters.",
+        };
+        self.say(said, cx);
+    }
+
+    fn copy_new_cs2_code(&mut self, code: String, cx: &mut Context<Self>) {
+        cx.write_to_clipboard(ClipboardItem::new_string(code));
+        self.say(
+            "Copied the new code. Paste it in CS2's crosshair settings with Import.",
+            cx,
+        );
     }
 
     /// Imports the clipboard if it holds a code or a picture. Returns whether it did.
@@ -1270,7 +1340,7 @@ fn raw_hwnd(window: &Window) -> Result<HWND> {
 
 #[cfg(test)]
 mod tests {
-    use gpui::{ClipboardItem, Modifiers, MouseButton, TestAppContext, VisualTestContext};
+    use gpui::{Modifiers, MouseButton, TestAppContext, VisualTestContext};
 
     use super::*;
     use crate::config::{Game, MotionKind, PresetChoice};
@@ -1319,6 +1389,42 @@ mod tests {
             assert_eq!(editor.config.active_crosshair().name, "Valorant");
             assert_eq!(editor.name.read(cx).value(), "Valorant");
         });
+    }
+
+    #[gpui::test]
+    fn old_cs2_codes_get_a_new_one(cx: &mut TestAppContext) {
+        const OLD: &str = "CSGO-LibdP-VCVEd-ESayK-rSivi-2UBtG";
+        let copied = |cx: &mut VisualTestContext| {
+            let copied = cx.read_from_clipboard().and_then(|item| item.text());
+            copied.unwrap_or_default()
+        };
+        let (editor, cx) = open(cx);
+        paste(OLD, cx);
+        let offer = editor.read_with(cx, |editor, _| {
+            assert_eq!(editor.config.active_crosshair().name, "CS2");
+            assert!(status(editor).contains("no longer takes"));
+            editor
+                .status
+                .as_ref()
+                .and_then(|status| status.offer.clone())
+        });
+        let offer = offer.expect("a new code is offered");
+        editor.update_in(cx, |editor, window, cx| {
+            editor.take_offer(&offer, window, cx);
+        });
+        let new = copied(cx);
+        assert_eq!(offer, Offer::NewCs2Code(new.clone()));
+        // The new one needs no fixing.
+        editor.update(cx, |editor, cx| editor.renew_cs2_code(cx));
+        editor.read_with(cx, |editor, _| assert!(status(editor).contains("already")));
+        assert_eq!(copied(cx), new);
+
+        cx.write_to_clipboard(ClipboardItem::new_string(OLD.into()));
+        editor.update(cx, |editor, cx| editor.renew_cs2_code(cx));
+        assert_eq!(copied(cx), new);
+        cx.write_to_clipboard(ClipboardItem::new_string("hello".into()));
+        editor.update(cx, |editor, cx| editor.renew_cs2_code(cx));
+        assert_eq!(copied(cx), "hello");
     }
 
     #[gpui::test]

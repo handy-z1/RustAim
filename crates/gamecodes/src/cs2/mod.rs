@@ -188,6 +188,10 @@ pub struct Cs2V1 {
 
 /// `cl_crosshairstyle` "Classic Static": lines that never move.
 const STYLE_CLASSIC_STATIC: u8 = 4;
+/// "Dynamic Cross (Legacy)": lines that move apart as they did in CS:GO.
+const STYLE_DYNAMIC_LEGACY: u8 = 2;
+/// "Static Cross (Shot Feedback)".
+const STYLE_SHOT_FEEDBACK: u8 = 5;
 
 impl Cs2V1 {
     /// The crosshair that comes closest to `spec`, for a screen `screen_height` pixels high.
@@ -358,6 +362,70 @@ impl Cs2Crosshair {
             Self::LegacyV4(c) => pixel_spec(&c.base, c.outline_mode, BLACK),
             Self::V1(c) => cs2_v1_spec(c),
         }
+    }
+}
+
+impl Cs2Crosshair {
+    /// The same crosshair in the layout CS2 imports now. Old CS:GO sizes become pixels on a
+    /// screen `screen_height` pixels high; the other layouts already say what they are for.
+    pub fn renewed(&self, screen_height: u16) -> Cs2V1 {
+        match self {
+            Self::LegacyV1(c) => renewed_v1(c, &self.to_spec(), screen_height),
+            Self::LegacyV3(c) => {
+                let outline = if c.outline_enabled {
+                    OutlineMode::Full
+                } else {
+                    OutlineMode::None
+                };
+                renewed_pixels(&c.base, outline)
+            }
+            Self::LegacyV4(c) => renewed_pixels(&c.base, c.outline_mode),
+            Self::V1(c) => c.clone(),
+        }
+    }
+}
+
+fn renewed_v1(c: &LegacyV1, spec: &CrosshairSpec, screen_height: u16) -> Cs2V1 {
+    let new = Cs2V1::from_spec(spec, screen_height);
+    Cs2V1 {
+        style: match c.style {
+            // Default and both classic styles that move.
+            0 | 2 | 3 => STYLE_DYNAMIC_LEGACY,
+            5 => STYLE_SHOT_FEEDBACK,
+            _ => STYLE_CLASSIC_STATIC,
+        },
+        follow_recoil: c.follow_recoil,
+        // CS:GO drew the thinnest lines one pixel wide.
+        thickness: new.thickness.max(1),
+        split_distance: c.split_distance,
+        inner_split_alpha: c.inner_split_alpha.clamp(0.0, 1.0),
+        outer_split_alpha: c.outer_split_alpha.clamp(0.3, 1.0),
+        split_size_ratio: c.split_size_ratio.clamp(0.0, 1.0),
+        ..new
+    }
+}
+
+fn renewed_pixels(c: &PixelCrosshair, outline_mode: OutlineMode) -> Cs2V1 {
+    Cs2V1 {
+        style: c.style,
+        follow_recoil: c.follow_recoil,
+        center_dot: c.center_dot,
+        t_style: c.t_style,
+        outline_mode,
+        color: c.color,
+        outline_color: BLACK,
+        gap: i16::from(c.gap),
+        length: c.length,
+        thickness: c.thickness,
+        dynamic_spread_limit: c.dynamic_spread_limit,
+        split_distance: c.split_distance,
+        inner_split_alpha: c.inner_split_alpha,
+        outer_split_alpha: c.outer_split_alpha,
+        split_size_ratio: c.split_size_ratio,
+        // The oldest of these codes can have none.
+        screen_height: c.screen_height.max(240),
+        scope_dot_scale: 1.0,
+        scope_dot_use_crosshair_color: false,
     }
 }
 

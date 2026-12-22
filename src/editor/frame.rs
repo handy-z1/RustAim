@@ -5,7 +5,7 @@ use gpui::{
 };
 
 use super::{
-    BAR, Editor, LEFT, MAX_PRESETS, Page, RIGHT, theme,
+    BAR, Editor, LEFT, MAX_PRESETS, Offer, Page, RIGHT, theme,
     widgets::{button, control, hint, icon, icon_button, switch, text_input},
 };
 use crate::app::Event;
@@ -191,10 +191,17 @@ impl Editor {
         } else {
             theme::TEXT
         };
-        let undo = status.undo.then(|| {
-            button("toast-undo", "Undo")
+        let offer = status.offer.clone().map(|offer| {
+            let label = match offer {
+                Offer::Undo => "Undo",
+                Offer::NewCs2Code(_) => "Copy new code",
+            };
+            button("toast-offer", label)
+                .flex_shrink_0()
                 .h(px(26.))
-                .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx)))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.take_offer(&offer, window, cx);
+                }))
         });
         let close = icon_button("toast-close", icon::CLOSE, "Dismiss", true)
             .size(px(26.))
@@ -221,7 +228,7 @@ impl Editor {
                     .text_color(rgb(color))
                     .child(status.text.clone()),
             )
-            .children(undo)
+            .children(offer)
             .child(close);
         // Over the canvas, below its ruler.
         let (top, right) = match self.page {
